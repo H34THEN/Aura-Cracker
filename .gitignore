@@ -4,6 +4,10 @@ dist/
 build/
 .env
 .DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
 # Python
 __pycache__/
@@ -12,13 +16,41 @@ __pycache__/
 venv/
 .venv/
 .pytest_cache/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+
+# Backend packaging artifacts
+backend/dist/
+backend/build/
+backend/*.spec.bak
+
+# Frontend packaging artifacts
+frontend/dist/
+frontend/release/
+*.AppImage
+*.deb
+*.dmg
+*.exe
+*.AppImage.zsync
+
+# Local secrets / runtime state
 *.sqlite
 *.db
 oura_session.json
 oura_config.json
 data.zip
 oura-downloads/
+.env.*
+!.env.example
+
+# Local AI / credentials
+**/credentials.json
+**/*api*key*
+**/ollama_config.local.*
 
 # IDE
 .vscode/
 .idea/
+*.swp
+*.swo

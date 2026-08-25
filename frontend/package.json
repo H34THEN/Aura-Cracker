@@ -68,6 +68,9 @@
     "tailwind-merge": "^3.4.0",
     "tailwindcss-animate": "^1.0.7"
   },
+  "overrides": {
+    "@electron/node-gyp": "10.2.0-electron.2"
+  },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@types/node": "^24.10.4",
@@ -89,5 +92,9 @@
     "typescript-eslint": "^8.46.4",
     "vite": "^7.2.4",
     "wait-on": "^9.0.3"
+  },
+  "allowScripts": {
+    "electron@39.2.7": true,
+    "esbuild@0.27.2": true
   }
 }
