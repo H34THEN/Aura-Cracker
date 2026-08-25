@@ -1,115 +1,138 @@
 <div align="center">
-  <img src="frontend/public/icon.png" alt="Cracked Oura Logo" width="128">
-  <h1>Cracked Oura</h1>
-  <p><b>Free application that gives you full access to your Oura ring data.</b></p>
-  
-  [![GitHub release](https://img.shields.io/github/v/release/EIrno/Cracked-Oura?label=Latest%20Release)](https://github.com/EIrno/Cracked-Oura/releases/latest)
+  <img src="frontend/public/icon.png" alt="Aura-Cracker Logo" width="128">
+  <h1>Aura-Cracker</h1>
+  <p><b>Local-first desktop app for importing and analyzing your own Oura export data.</b></p>
+
   ![Status](https://img.shields.io/badge/Status-Alpha-red)
 </div>
 
 ---
 
-### Pay for the ring, not for the app that is not even that good
-Oura ring paywalls the data behind a subscription, but luckily you can export your data from Oura and import it to Cracked Oura.
+Aura-Cracker is a privacy-oriented desktop application for working with **your own** Oura Ring data exports. Metrics stay on your machine in a local SQLite database unless you explicitly export or configure a non-local AI provider.
 
-**Cracked Oura** is an open-source desktop application that provides full access to your health metrics, stored locally on your machine.
-
-**Key Benefits**
-- **No Subscription:** See all of your Oura ring data without subscription. 
-- **Privacy First:** Your data is stored locally in an SQLite database. It never leaves your computer unless you export it.
-- **Advanced Analytics:** Visualize trends, correlations, and deeper insights than the standard app provides. 
-
-<img width="1470" height="916" alt="Cracked Oura front page" src="https://github.com/user-attachments/assets/cda629a9-5072-4a5f-9e5d-6ddb3873c0f0" />
+> [!NOTE]
+> Aura-Cracker is independent and is **not affiliated with, associated with, or endorsed by Oura Health Oy**. Oura is a trademark of its respective owner. Use at your own risk. This software does not provide medical advice.
 
 ---
 
-## Features
+## Privacy model
 
-### Oura ring data without subscription
-See all of your Oura ring data without subscription. Thanks to EU's right to data portability, you can export your data from Oura and import it to Cracked Oura. 
-
-**Automation that requests your data from Oura and imports it to Cracked Oura.** This populates the local database with your data. Population can also be done manually by importing a zip file from Oura that you can find in https://membership.ouraring.com/data-export. 
-
-<img width="1470" height="916" alt="Cracked Oura automation" src="https://github.com/user-attachments/assets/8aa42539-f014-4254-8885-9d6dfabf13b2" />
-<img width="1470" height="916" alt="Cracked Oura logn term charts" src="https://github.com/user-attachments/assets/6cbd5345-d81e-4000-ade0-a0ea4e21508c" />
-
-
-### Desktop Dashboard that can be customized
-View your Sleep, Readiness, and Activity scores, etc in a desktop dashboards that is at least as good as the official Oura dashboard. The dashboards can be customized to show the data that you want to see. 
-
-<img width="1470" height="916" alt="Cracked Oura widget editor" src="https://github.com/user-attachments/assets/39103072-e176-4b13-86df-95eaacdd3ac1" />
-<img width="1470" height="916" alt="Cracked Oura layout editor" src="https://github.com/user-attachments/assets/43925f97-9d94-48aa-8b26-36a096499c0c" />
-
-### AI Health Analyst
-Oura's own AI advisor is quite limited. It does not have access to your historical data and cannot answer questions about your health trends, because it has only a few days of data available. 
-
-Cracked Oura can leverage local LLMs to analyze your health data and provide insights. 
-
-> [!NOTE]
-> This feature is still experimental, not documented, and under development and will be improved in the future. 
-
-<img width="1470" height="916" alt="Cracked Oura advisor" src="https://github.com/user-attachments/assets/e9ce6ac2-60da-486f-a01f-8cd03dce6337" />
+- **Local-first / private-by-default**
+- No telemetry, advertising trackers, or third-party analytics in this codebase
+- No silent cloud uploads of health data
+- Optional AI analysis defaults to **local Ollama** (`http://localhost:11434`)
+- Cloud AI endpoints, if added later, must be explicit opt-in
 
 ---
 
-## Getting Started
+## Features (inherited / experimental)
 
-### Installation
-1.  **Download** the latest release for your operating system:
-    -   [Download for macOS (.dmg)](https://github.com/EIrno/Cracked-Oura/releases)
-    -   [Download for Windows (.exe)](https://github.com/EIrno/Cracked-Oura/releases) *(Coming Soon)*
+- Import Oura export ZIP files into a local SQLite database
+- Optional Playwright-based automation against the Oura membership export flow (uses your account only)
+- Customizable desktop dashboard (sleep, readiness, activity, and related metrics present in the export)
+- Experimental local-LLM health analyst (Ollama)
 
-2.  **Install & Run** the application.
-3.  **Login** to your Oura account when prompted to sync your historical data.
-
-
-> [!NOTE]
-> Most of the features are still experimental and under development and will be improved in the future. 
-
-### Troubleshooting
-
-> **"App is damaged and can't be opened"** (macOS)
-> This is a known Gatekeeper issue because the app is not notarized by Apple.
-> To fix, move the app to your `Applications` folder and run this in Terminal:
-> ```bash
-> sudo xattr -cr "/Applications/Cracked Oura.app"
-> ```
-
-> [!NOTE]
-> This project is not affiliated with, associated with, or endorsed by Oura Health Oy. Use at your own risk.
+> Most features remain experimental. Do not treat AI output as a diagnosis.
 
 ---
 
-## For Developers
+## Supported platforms
 
-We welcome contributions.
+| Platform | Status (this fork) |
+| --- | --- |
+| Linux (AppImage / deb packaging configured) | Primary development target; AppImage packaging exercised |
+| macOS | Upstream packaging exists; not re-verified here yet |
+| Windows | Upstream notes “coming soon”; not verified here |
 
-### Tech Stack
--   **Frontend:** Electron, React, TypeScript, Tailwind
--   **Backend:** Python, FastAPI, SQLite
+---
 
-### Build from Source
+## Installation (development)
+
 ```bash
-# 1. Clone Repository
-git clone https://github.com/EIrno/Cracked-Oura.git
-cd Cracked-Oura
+# 1. Clone
+git clone https://github.com/H34THEN/Aura-Cracker.git
+cd Aura-Cracker
 
-# 2. Setup Backend
+# 2. Backend
 cd backend
 python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
-# 3. Setup Frontend
+# 3. Frontend
 cd ../frontend
-npm install
+npm ci
 npm run dev
 ```
 
-### Build for Production
-To create a standalone application installer:
+`npm run dev` starts Vite on port 5173 and Electron, which launches the FastAPI backend on `127.0.0.1:8000`.
+
+### Manual ZIP import
+
+Export from https://membership.ouraring.com/data-export and import the ZIP through the app settings/import UI.
+
+---
+
+## Production build (Linux)
+
 ```bash
 cd frontend
+npm ci
 npm run build
-# Output will be in frontend/dist-electron/
+# AppImage / deb artifacts are written under frontend/dist/
 ```
+
+`npm run build` runs PyInstaller for the backend, builds the React UI, compiles Electron main, then packages with electron-builder.
+
+---
+
+## AI provider (Ollama)
+
+Defaults (stored in the local app config):
+
+- Host: `http://localhost:11434`
+- Model: `llama3.1:latest`
+
+Install and run [Ollama](https://ollama.com/) locally before using the advisor. Health data should not be sent off-machine unless you knowingly configure a non-local endpoint.
+
+---
+
+## Storage
+
+Platform user-data directories:
+
+- Linux: `~/.local/share/AuraCracker`
+- macOS: `~/Library/Application Support/AuraCracker`
+- Windows: `%APPDATA%\\AuraCracker`
+
+Typical contents: SQLite database (`oura_database.db`), config/dashboard JSON, logs, Playwright browser cache.
+
+---
+
+## Upstream attribution
+
+Aura-Cracker is derived from **[Cracked Oura](https://github.com/EIrno/Cracked-Oura)** by Elmo Ahorinta and contributors.
+
+Original project: https://github.com/EIrno/Cracked-Oura
+
+Git remotes for this fork:
+
+- `origin` → `https://github.com/H34THEN/Aura-Cracker.git` (this project)
+- `upstream` → `https://github.com/EIrno/Cracked-Oura.git` (do not push Aura-Cracker work here)
+
+---
+
+## Licensing
+
+No project-level `LICENSE` file was present in the inherited upstream snapshot. Dependency licenses apply to third-party packages. Do not assume an open-source license for Aura-Cracker source until one is explicitly added with upstream permission and contributor agreement.
+
+---
+
+## Known limitations
+
+- ESLint currently reports many pre-existing `@typescript-eslint/no-explicit-any` issues
+- Backend flake8/black style debt is substantial; runtime is unaffected
+- No automated test suite yet (`backend/tests` referenced by pytest config but empty/absent)
+- Electron still uses `nodeIntegration: true` / `contextIsolation: false` (hardening planned)
+- LLM analyst path historically resolved the SQLite file incorrectly relative to package layout (needs follow-up)
+- README claims only what has been verified on Linux for this fork

@@ -8,12 +8,12 @@ logger = logging.getLogger("Paths")
 def get_user_data_dir() -> Path:
     """
     Returns the platform-specific user data directory for the application.
-    - Windows: %APPDATA%/CrackedOura
-    - macOS: ~/Library/Application Support/CrackedOura
-    - Linux: ~/.local/share/CrackedOura
+    - Windows: %APPDATA%/AuraCracker
+    - macOS: ~/Library/Application Support/AuraCracker
+    - Linux: ~/.local/share/AuraCracker
     """
-    app_name = "CrackedOura"
-    
+    app_name = "AuraCracker"
+
     if sys.platform == "win32":
         path = Path(os.getenv("APPDATA")) / app_name
     elif sys.platform == "darwin":
@@ -27,13 +27,15 @@ def get_user_data_dir() -> Path:
         if not path.exists():
             path.mkdir(parents=True, exist_ok=True)
     except Exception as e:
-        # Fallback to home/cracked_oura just in case
-        fallback = Path.home() / ".cracked_oura"
-        logger.warning(f"Failed to create user data dir at {path}. Falling back to {fallback}. Error: {e}")
+        # Fallback to home/.aura_cracker just in case
+        fallback = Path.home() / ".aura_cracker"
+        logger.warning(
+            f"Failed to create user data dir at {path}. Falling back to {fallback}. Error: {e}"
+        )
         path = fallback
         try:
-             path.mkdir(parents=True, exist_ok=True)
-        except:
-             pass # Last resort
-        
+            path.mkdir(parents=True, exist_ok=True)
+        except Exception:
+            pass  # Last resort
+
     return path

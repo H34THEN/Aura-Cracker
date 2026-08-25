@@ -31,7 +31,7 @@ function createTray() {
         icon = icon.resize({ width: 22, height: 22 });
     }
     tray = new electron_1.Tray(icon);
-    tray.setToolTip('Cracked Oura');
+    tray.setToolTip('Aura-Cracker');
     const contextMenu = electron_1.Menu.buildFromTemplate([
         {
             label: 'Open Dashboard',
@@ -72,7 +72,7 @@ function createWindow() {
         },
         backgroundColor: '#0f1115', // Match our dark theme
         show: false, // Don't show until ready
-        title: 'Cracked Oura',
+        title: 'Aura-Cracker',
     });
     const devUrl = 'http://localhost:5173';
     const prodPath = path_1.default.join(__dirname, '../dist/index.html');
@@ -138,7 +138,7 @@ function getPythonPath() {
 // Debug logging helper
 function logToDesktop(message) {
     try {
-        const logPath = path_1.default.join(electron_1.app.getPath('documents'), 'cracked_oura_electron_debug.log');
+        const logPath = path_1.default.join(electron_1.app.getPath('documents'), 'aura_cracker_electron_debug.log');
         const timestamp = new Date().toISOString();
         require('fs').appendFileSync(logPath, `[${timestamp}] ${message}\n`);
     }

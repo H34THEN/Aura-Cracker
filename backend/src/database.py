@@ -28,7 +28,7 @@ try:
 
 except Exception as e:
     # CRITICAL: Write crash report to Documents
-    crash_file = os.path.expanduser("~/Documents/cracked_oura_backend_crash.txt")
+    crash_file = os.path.expanduser("~/Documents/aura_cracker_backend_crash.txt")
     with open(crash_file, "w", encoding="utf-8") as f:
         f.write(f"Database Config CRASH: {e}\n")
         f.write(traceback.format_exc())

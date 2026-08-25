@@ -1,9 +1,12 @@
 {
-  "name": "cracked-oura",
+  "name": "aura-cracker",
   "private": true,
   "version": "0.0.0",
-  "description": "Cracked Oura Dashboard",
+  "description": "Aura-Cracker — local-first Oura data dashboard (fork of Cracked Oura)",
   "author": "Elmo Ahorinta",
+  "contributors": [
+    "H34THEN"
+  ],
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -26,8 +29,8 @@
       "dist/**/*",
       "dist-electron/**/*"
     ],
-    "appId": "com.elmoahorinta.crackedoura",
-    "productName": "Cracked Oura",
+    "appId": "com.h34then.auracracker",
+    "productName": "Aura-Cracker",
     "mac": {
       "icon": "icon.png"
     },

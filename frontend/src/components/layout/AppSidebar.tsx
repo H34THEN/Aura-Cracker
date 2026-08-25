@@ -76,7 +76,7 @@ export function AppSidebar({
                         <img src="icon.png" alt="Logo" className="h-full w-full object-cover" />
                     </div>
                     {!collapsed && (
-                        <span className="font-bold text-lg whitespace-nowrap">Cracked Oura</span>
+                        <span className="font-bold text-lg whitespace-nowrap">Aura-Cracker</span>
                     )}
                 </div>
             </div>

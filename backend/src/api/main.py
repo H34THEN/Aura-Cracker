@@ -54,8 +54,8 @@ async def lifespan(app: FastAPI):
     # task.cancel()
 
 app = FastAPI(
-    title="Cracked Oura API",
-    description="API for accessing Oura Ring data stored in local SQLite database.",
+    title="Aura-Cracker API",
+    description="API for accessing locally stored Oura Ring export data.",
     version="0.1.0",
     lifespan=lifespan
 )
