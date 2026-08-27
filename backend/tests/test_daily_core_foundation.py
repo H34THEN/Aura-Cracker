@@ -17,10 +17,10 @@ from backend.src.migrations.base import CURRENT_SCHEMA_VERSION
 from backend.src.migrations import get_schema_version
 
 
-def test_schema_reaches_v2(data_dir):
-    assert CURRENT_SCHEMA_VERSION == 2
+def test_schema_reaches_v3(data_dir):
+    assert CURRENT_SCHEMA_VERSION == 3
     with get_engine().connect() as conn:
-        assert get_schema_version(conn) == 2
+        assert get_schema_version(conn) == 3
 
 
 def test_primary_profile_idempotent(data_dir):
@@ -137,7 +137,7 @@ def test_v1_upgrade_from_v1_only_oura_tables(tmp_path, monkeypatch):
     from backend.src.paths import get_database_path
 
     version = run_migrations(eng, db_path=get_database_path(), backup_dir=tmp_path / "bk")
-    assert version == 2
+    assert version == CURRENT_SCHEMA_VERSION
     with eng.connect() as conn:
         row = conn.execute(
             text("SELECT name FROM sqlite_master WHERE name='profiles'")
