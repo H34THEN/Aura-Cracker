@@ -17,18 +17,27 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 ## Local server bridge
 
-When the Aura-Cracker server runs on the dev host (example port 8878):
+When the Aura-Cracker server runs on the dev host default port **8000**:
+
+```bash
+adb reverse --remove-all
+adb reverse tcp:8000 tcp:8000
+```
+
+Configure the Android app Setup screen with:
+
+- Server URL: `http://127.0.0.1:8000` (uses reverse tunnel on physical device)
+- API token: matching `AURA_API_TOKEN`
+
+On the **Android emulator**, the default development URL is `http://10.0.2.2:8000`.
+
+If you intentionally run the QA server on another host port (example 8878), reverse that same port:
 
 ```bash
 adb reverse tcp:8878 tcp:8878
 ```
 
-Configure the Android app Setup screen with:
-
-- Server URL: `http://127.0.0.1:8878` (uses reverse tunnel)
-- API token: matching `AURA_API_TOKEN`
-
-Do **not** hard-code dev ports in production source.
+and configure `http://127.0.0.1:8878` on the device. The reverse mapping and configured URL **must use the same device-side port**.
 
 ## Launch / logcat
 
