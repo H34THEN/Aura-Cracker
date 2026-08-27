@@ -5,6 +5,24 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+import java.util.Properties
+
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { localProperties.load(it) }
+}
+
+fun readDevApiToken(): String =
+    localProperties.getProperty("AURA_DEV_API_TOKEN")?.trim().orEmpty().ifBlank {
+        (project.findProperty("AURA_DEV_API_TOKEN") as String?)?.trim().orEmpty()
+    }.ifBlank {
+        System.getenv("AURA_DEV_API_TOKEN")?.trim().orEmpty()
+    }
+
+fun quotedBuildConfigString(value: String): String =
+    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
 android {
     namespace = "com.h34then.auracracker"
     compileSdk = 35
@@ -13,18 +31,25 @@ android {
         applicationId = "com.h34then.auracracker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1-w6r"
+        versionCode = 3
+        versionName = "1.0.2-w6r"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        buildConfigField("String", "AURA_DEV_API_TOKEN", "\"\"")
     }
 
     buildTypes {
+        debug {
+            val devToken = readDevApiToken()
+            buildConfigField("String", "AURA_DEV_API_TOKEN", quotedBuildConfigString(devToken))
+        }
         release {
             isMinifyEnabled = false
+            buildConfigField("String", "AURA_DEV_API_TOKEN", "\"\"")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -43,6 +68,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {

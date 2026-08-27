@@ -39,6 +39,17 @@ adb reverse tcp:8878 tcp:8878
 
 and configure `http://127.0.0.1:8878` on the device. The reverse mapping and configured URL **must use the same device-side port**.
 
+## Debug token prefill (W6R, debug APK only)
+
+For physical-device QA you can avoid retyping the bearer token on every fresh debug install:
+
+1. Set the same token in your **untracked** repo-root `.env` as `AURA_API_TOKEN=...` for the local server.
+2. Add the matching value to **untracked** `android/local.properties` as `AURA_DEV_API_TOKEN=...`.
+3. Rebuild the debug APK. First-run Setup prefills the token field when no token is already stored in `SecureTokenStore`.
+4. The field remains editable; Save & Continue persists through secure storage. Release builds never embed this token.
+
+Do **not** commit real tokens to Git, `.env.example`, or Kotlin/Gradle source.
+
 ## Launch / logcat
 
 ```bash

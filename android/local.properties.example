@@ -1,2 +1,6 @@
 # Copy to local.properties (not committed)
-sdk.dir=/home/heathen/Android/Sdk
+sdk.dir=/path/to/Android/Sdk
+
+# Optional W6R debug pairing token for physical-device QA (debug APK only).
+# Must match the untracked AURA_API_TOKEN used by your local Aura-Cracker server.
+# AURA_DEV_API_TOKEN=your-local-development-token

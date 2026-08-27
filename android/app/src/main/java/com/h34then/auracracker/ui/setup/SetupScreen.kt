@@ -37,6 +37,8 @@ import com.h34then.auracracker.AppContainer
 import com.h34then.auracracker.ConnectionSetupException
 import com.h34then.auracracker.util.ConnectionDefaults
 import com.h34then.auracracker.util.ConnectionFailureKind
+import com.h34then.auracracker.util.DevAuthConfig
+import com.h34then.auracracker.util.SetupTokenDefaults
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -69,9 +71,14 @@ class SetupViewModel(
     private fun buildInitialState(): SetupUiState {
         val savedUrl = container.tokenStore.getServerUrl()
         val savedToken = container.tokenStore.getApiToken()
+        val initialToken = SetupTokenDefaults.resolveInitialApiToken(
+            savedToken = savedToken,
+            debugDevToken = DevAuthConfig.debugApiTokenOrNull(),
+            isDebugBuild = com.h34then.auracracker.BuildConfig.DEBUG,
+        )
         return SetupUiState(
             serverUrl = ConnectionDefaults.resolveSetupUrl(savedUrl),
-            apiToken = savedToken.orEmpty(),
+            apiToken = initialToken,
             devHint = ConnectionDefaults.devHint(),
         )
     }

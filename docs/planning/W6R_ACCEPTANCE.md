@@ -23,17 +23,38 @@ Secondary issues:
 | Health via device curl | PASS (`/api/v1/health`) |
 | Authenticated bootstrap | PASS (server mode, token configured — token not recorded here) |
 
+## Debug token prefill (W6R.5A)
+
+| Item | Status |
+|------|--------|
+| Local seam | `android/local.properties` key `AURA_DEV_API_TOKEN` (gitignored) or env `AURA_DEV_API_TOKEN` at build time |
+| Debug BuildConfig | Populated in **debug** builds only |
+| Release BuildConfig | Always empty (`AURA_DEV_API_TOKEN=""`) — verified absent from release APK strings |
+| Setup prefill | First-run debug Setup prefills token when `SecureTokenStore` has no saved token |
+| Saved token wins | Stored token is never overwritten by debug default |
+| Manual entry preserved | Token field remains editable; Settings → Edit Connection |
+
 ## Physical QA matrix (W6R.8)
 
 | Section | Result | Evidence |
 |---------|--------|----------|
-| **A. Pair/bootstrap** | **PARTIAL** | Repaired APK shows loopback default + ADB hint; device health OK through reverse; full touchscreen pair/bootstrap not completed in this session (token entry requires on-device user action) |
-| **B. Desktop ↔ Android habit round-trip** | **NOT RUN** | Requires paired device + desktop against same QA DB |
-| **C. Android offline → desktop** | **NOT RUN** | Requires paired device |
-| **D. Desktop edit → Android pull** | **NOT RUN** | Requires paired device |
-| **E. Intentional conflict (touch UI)** | **NOT RUN** | Requires paired device |
-| **F. Restart with pending outbox** | **NOT RUN** | Requires paired device |
-| **G. Synthetic Oura parity** | **NOT RUN** | Requires desktop import + paired Android sync |
+| **A. Pair/bootstrap** | **PASS** | Fresh install (v1.0.2-w6r / versionCode 3); token prefilled from debug BuildConfig; Save & Continue → Today with bottom nav; Sync shows `State: success`, cursor 0, online |
+| **B. Desktop ↔ Android habit round-trip** | **NOT RUN** | Requires desktop client against same QA DB |
+| **C. Android offline → desktop** | **NOT RUN** | |
+| **D. Desktop edit → Android pull** | **NOT RUN** | |
+| **E. Intentional conflict (touch UI)** | **NOT RUN** | |
+| **F. Restart with pending outbox** | **NOT RUN** | |
+| **G. Synthetic Oura parity** | **NOT RUN** | |
+
+## Navigation proof (post-pair, A024)
+
+| Destination | Reachable |
+|-------------|-----------|
+| Today | **Yes** — dashboard with Synced indicator |
+| Track | **Yes** — bottom nav tab present |
+| Sync | **Yes** — diagnostics screen exercised after pair |
+| Settings | **Yes** — bottom nav tab present |
+| Track sub-screens | **Partial** — not individually screenshot-verified this session |
 
 ## Automated regressions
 
