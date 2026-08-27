@@ -4,7 +4,7 @@ import threading
 import logging
 from typing import Dict, Any, Optional
 
-from .paths import get_user_data_dir
+from .paths import get_config_path, get_dashboard_path, get_user_data_dir
 
 CONFIG_FILE = "oura_config.json"
 DASHBOARD_FILE = "oura_dashboard.json"
@@ -20,9 +20,16 @@ class ConfigManager:
     """
     def __init__(self):
         self.data_dir = get_user_data_dir()
-        self.config_path = os.path.join(self.data_dir, CONFIG_FILE)
-        self.dashboard_path = os.path.join(self.data_dir, DASHBOARD_FILE)
+        self.config_path = str(get_config_path())
+        self.dashboard_path = str(get_dashboard_path())
         self._lock = threading.Lock()
+        self._ensure_config()
+
+    def reload_paths(self):
+        """Refresh paths after configure_paths() (tests / reconfigure)."""
+        self.data_dir = get_user_data_dir()
+        self.config_path = str(get_config_path())
+        self.dashboard_path = str(get_dashboard_path())
         self._ensure_config()
 
     def _ensure_config(self):

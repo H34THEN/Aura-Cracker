@@ -5,6 +5,7 @@ from playwright.async_api import async_playwright, expect, Page, BrowserContext,
 from typing import Optional, Dict, Any, Union
 
 from .config import config_manager
+from .paths import get_browsers_dir, get_session_path
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -21,17 +22,19 @@ class OuraAutomator:
         self.page: Optional[Page] = None
         self.playwright = None
         self._is_initialized = False
-        self.storage_state_path = os.path.join(os.getcwd(), "oura_session.json")
+        self.storage_state_path = str(get_session_path())
         self.email: Optional[str] = None
         self.password: Optional[str] = None
         self.base_url = "https://membership.ouraring.com"
         self.export_url = f"{self.base_url}/data-export"
 
-        # Configure Playwright Browser Path
-        from .paths import get_user_data_dir
-        
-        # Use a writable directory for browsers
-        self.browser_dir = os.path.join(get_user_data_dir(), "browsers")
+        self.browser_dir = str(get_browsers_dir())
+        os.environ["PLAYWRIGHT_BROWSERS_PATH"] = self.browser_dir
+
+    def refresh_paths(self) -> None:
+        """Refresh session/browser paths after configure_paths() (tests)."""
+        self.storage_state_path = str(get_session_path())
+        self.browser_dir = str(get_browsers_dir())
         os.environ["PLAYWRIGHT_BROWSERS_PATH"] = self.browser_dir
 
     async def initialize(self, headless: Optional[bool] = None):
