@@ -10,6 +10,9 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import sessionmaker, Session
 
 from .models import Base
+
+# Register Daily Core ORM tables with Base.metadata before create_all
+import backend.src.daily_core.models  # noqa: F401,E402
 from .paths import get_database_path, get_db_backup_dir, get_user_data_dir
 
 logger = logging.getLogger("Database")
@@ -96,6 +99,14 @@ def init_db() -> int:
             db_path=Path(DB_PATH) if DB_PATH else get_database_path(),
             backup_dir=get_db_backup_dir(),
         )
+        from backend.src.daily_core.profile_service import ensure_primary_profile
+
+        assert SessionLocal is not None
+        db = SessionLocal()
+        try:
+            ensure_primary_profile(db)
+        finally:
+            db.close()
         logger.info("Database initialized at %s (schema v%s)", DB_PATH, version)
         return version
     except Exception as e:
