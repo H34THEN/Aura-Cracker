@@ -35,12 +35,14 @@ import com.h34then.auracracker.ui.fasting.FastingViewModel
 import com.h34then.auracracker.ui.habits.HabitsScreen
 import com.h34then.auracracker.ui.habits.HabitsViewModel
 import com.h34then.auracracker.ui.navigation.AppRoute
+import com.h34then.auracracker.ui.navigation.StartupNavigation
 import com.h34then.auracracker.ui.nutrition.NutritionScreen
 import com.h34then.auracracker.ui.nutrition.NutritionViewModel
 import com.h34then.auracracker.ui.oura.OuraScreen
 import com.h34then.auracracker.ui.oura.OuraViewModel
 import com.h34then.auracracker.ui.settings.SettingsScreen
 import com.h34then.auracracker.ui.settings.SettingsViewModel
+import com.h34then.auracracker.ui.setup.SetupMode
 import com.h34then.auracracker.ui.setup.SetupScreen
 import com.h34then.auracracker.ui.setup.SetupViewModel
 import com.h34then.auracracker.ui.sync.ConflictDetailScreen
@@ -80,11 +82,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AuraApp(container: AppContainer, activity: ComponentActivity) {
-    val startDestination = if (container.tokenStore.isConfigured()) {
-        AppRoute.Today.route
-    } else {
-        AppRoute.Setup.route
-    }
+    val startDestination = StartupNavigation.startDestination(container.tokenStore.isConfigured())
     val navController = rememberNavController()
     var bottomTab by remember { mutableStateOf(AppRoute.Today.route) }
 
@@ -98,7 +96,7 @@ fun AuraApp(container: AppContainer, activity: ComponentActivity) {
     Scaffold(
         bottomBar = {
             val route = navController.currentDestination?.route
-            if (route != AppRoute.Setup.route && route != null && !route.startsWith("conflict/")) {
+            if (!StartupNavigation.shouldHideBottomBar(route)) {
                 NavigationBar {
                     AppRoute.bottomNavRoutes.forEach { tab ->
                         NavigationBarItem(
@@ -146,9 +144,12 @@ fun AuraApp(container: AppContainer, activity: ComponentActivity) {
             modifier = Modifier.padding(padding),
         ) {
             composable(AppRoute.Setup.route) {
-                val vm: SetupViewModel = viewModel(factory = containerFactory(container) { SetupViewModel(it) })
+                val vm: SetupViewModel = viewModel(
+                    factory = setupFactory(container, SetupMode.FirstRun),
+                )
                 SetupScreen(
                     viewModel = vm,
+                    mode = SetupMode.FirstRun,
                     onConfigured = {
                         navController.navigate(AppRoute.Today.route) {
                             popUpTo(AppRoute.Setup.route) { inclusive = true }
@@ -156,6 +157,21 @@ fun AuraApp(container: AppContainer, activity: ComponentActivity) {
                         bottomTab = AppRoute.Today.route
                         SyncWorker.enqueue(activity)
                     },
+                )
+            }
+            composable(AppRoute.ConnectionEdit.route) {
+                val vm: SetupViewModel = viewModel(
+                    factory = setupFactory(container, SetupMode.Edit),
+                )
+                SetupScreen(
+                    viewModel = vm,
+                    mode = SetupMode.Edit,
+                    onConfigured = {
+                        bottomTab = AppRoute.Settings.route
+                        navController.popBackStack()
+                        SyncWorker.enqueue(activity)
+                    },
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable(AppRoute.Today.route) {
@@ -244,7 +260,12 @@ fun AuraApp(container: AppContainer, activity: ComponentActivity) {
             }
             composable(AppRoute.Settings.route) {
                 val vm: SettingsViewModel = viewModel(factory = containerFactory(container) { SettingsViewModel(it) })
-                SettingsScreen(viewModel = vm)
+                SettingsScreen(
+                    viewModel = vm,
+                    onEditConnection = {
+                        navController.navigate(AppRoute.ConnectionEdit.route)
+                    },
+                )
             }
         }
     }
@@ -256,6 +277,15 @@ private inline fun <reified VM : ViewModel> containerFactory(
 ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T = creator(container) as T
+}
+
+private fun setupFactory(
+    container: AppContainer,
+    mode: SetupMode,
+): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T =
+        SetupViewModel(container, mode) as T
 }
 
 private fun conflictDetailFactory(
