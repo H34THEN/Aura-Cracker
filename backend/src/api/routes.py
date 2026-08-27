@@ -49,6 +49,14 @@ class LoginRequest(BaseModel):
 
 class OTPRequest(BaseModel):
     otp: str
+    action: Optional[str] = None  # optional: run | download | test
+
+
+class AutomationConfig(BaseModel):
+    email: str
+    schedule_time: str
+    is_active: bool
+    headless: bool = True
 
 class SettingsRequest(BaseModel):
     daily_sync_time: str
@@ -128,7 +136,7 @@ async def run_full_sync_task(db_session_factory):
 # Chat / Advisor Endpoints
 # -----------------------------------------------------------------------------
 
-@router.post("/api/advisor/chat")
+@router.post("/advisor/chat")
 async def chat(request: ChatRequest):
     """
     Interacts with the AI Advisor (LangChain SQL Agent).
@@ -150,7 +158,7 @@ async def chat(request: ChatRequest):
 # Automation & Authentication Endpoints
 # -----------------------------------------------------------------------------
 
-@router.post("/api/automation/start-login")
+@router.post("/automation/start-login")
 async def start_login(request: LoginRequest):
     """Initiates the login process via Playwright."""
     try:
@@ -159,16 +167,136 @@ async def start_login(request: LoginRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/api/automation/submit-otp")
-async def submit_otp(request: OTPRequest):
-    """Submits the OTP code to the active Playwright session."""
+@router.post("/automation/submit-otp")
+async def submit_otp(request: OTPRequest, background_tasks: BackgroundTasks):
+    """
+    Submits the OTP code to the active Playwright session.
+
+    Optional ``action`` resumes background work after successful OTP:
+    run | download | test. When omitted, OTP is accepted without resume
+    (legacy Electron Settings behavior).
+    """
+    # Do not log OTP values
+    logger.info("Received OTP submission (action=%s)", request.action)
+    config_manager.update_status("Submitting OTP...")
     try:
         result = await automator.submit_otp(request.otp)
+        if result.get("status") != "success":
+            config_manager.update_status(f"OTP Error: {result.get('message')}")
+            return {"status": "error", "message": result.get("message")}
+
+        action = request.action
+        if action == "run":
+            from backend.src.api.main import run_ingestion_task
+
+            config_manager.update_status("Login Successful! Resuming Full Run...")
+            background_tasks.add_task(run_ingestion_task, force=True)
+            return {
+                "status": "success",
+                "message": "OTP Accepted. Resuming full automation.",
+            }
+        if action == "download":
+            from backend.src.api.main import run_download_existing_task
+
+            config_manager.update_status("Login Successful! Resuming Download...")
+            background_tasks.add_task(run_download_existing_task)
+            return {
+                "status": "success",
+                "message": "OTP Accepted. Resuming download.",
+            }
+        if action == "test":
+            config_manager.update_status("Login Successful! Session saved.")
+            await automator.cleanup()
+            return {"status": "success", "message": "OTP Accepted. Login verified."}
+
+        config_manager.update_status("Login Successful!")
         return result
+    except Exception as e:
+        config_manager.update_status(f"OTP Error: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/automation/status")
+async def get_automation_status():
+    """Returns the current automation configuration and status."""
+    return config_manager.get_config()
+
+
+@router.post("/automation/config")
+async def update_automation_config(config: AutomationConfig):
+    """Updates automation settings (email/schedule/active/headless)."""
+    config_manager.update_config(
+        email=config.email,
+        schedule_time=config.schedule_time,
+        is_active=config.is_active,
+        headless=config.headless,
+    )
+    automator.email = config.email
+    return {"status": "success", "message": "Configuration updated."}
+
+
+@router.post("/automation/run-now")
+async def run_automation(background_tasks: BackgroundTasks):
+    """Manually triggers the full request+download+ingest flow."""
+    from backend.src.api.main import run_ingestion_task
+
+    logger.info("Manual automation trigger received.")
+    config_manager.update_status("Starting manual run...")
+    try:
+        cfg = config_manager.get_config()
+        await automator.initialize(headless=cfg.get("headless", False))
+        automator.email = cfg.get("email", "")
+        background_tasks.add_task(run_ingestion_task, force=True)
+        return {"status": "started", "message": "Automation started."}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+
+@router.post("/automation/test-login")
+async def test_login():
+    """Tests login with current credentials (may return otp_required)."""
+    try:
+        config_manager.update_status("Testing Login...")
+        cfg = config_manager.get_config()
+        await automator.initialize(headless=cfg.get("headless", False))
+        automator.email = cfg.get("email", "")
+        res = await automator.login()
+        if res and res.get("status") == "otp_required":
+            config_manager.update_status("Waiting for OTP...")
+            return {"status": "otp_required", "message": "OTP Required"}
+        config_manager.update_status("Login Check Complete.")
+        await automator.cleanup()
+        return res
+    except Exception as e:
+        config_manager.update_status(f"Login Error: {str(e)}")
+        return {"status": "error", "message": str(e)}
+
+
+@router.post("/automation/download-latest")
+async def download_latest_existing(background_tasks: BackgroundTasks):
+    """Downloads the latest EXISTING export (if any). Does NOT request new."""
+    from backend.src.api.main import run_download_existing_task
+
+    background_tasks.add_task(run_download_existing_task)
+    return {"status": "started", "message": "Checking for existing downloads..."}
+
+
+@router.post("/automation/clear-session")
+async def clear_session():
+    """Clears the automation session (cookies/storage)."""
+    try:
+        cleared = await automator.clear_session()
+        if cleared:
+            config_manager.update_status("Session cleared.")
+            return {
+                "status": "success",
+                "message": "Session cleared. Please login again.",
+            }
+        return {"status": "info", "message": "No session found to clear."}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/api/automation/request-export")
+@router.post("/automation/request-export")
 async def request_export(background_tasks: BackgroundTasks):
     """
     Starts the full export -> wait -> download -> ingest process in the background.
@@ -180,12 +308,12 @@ async def request_export(background_tasks: BackgroundTasks):
     background_tasks.add_task(run_full_sync_task, SessionLocal)
     return {"message": "Full sync started in background."}
 
-@router.post("/api/automation/check-status")
+@router.post("/automation/check-status")
 async def check_status():
     """Returns the current automation status from the persistent config."""
     return config_manager.get_config()
 
-@router.post("/api/automation/download")
+@router.post("/automation/download")
 async def download_export(db: Session = Depends(get_db)):
     """
     Attempts to download an *existing* export from Oura Cloud and ingest it.
@@ -211,20 +339,11 @@ async def download_export(db: Session = Depends(get_db)):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/api/automation/clear-session")
-async def clear_session():
-    """Clears the automation session (cookies/storage)."""
-    try:
-        await automator.clear_session()
-        return {"message": "Session cleared"}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
 # -----------------------------------------------------------------------------
 # Settings Endpoints
 # -----------------------------------------------------------------------------
 
-@router.post("/api/settings")
+@router.post("/settings")
 async def save_settings(request: SettingsRequest):
     """Updates global application settings."""
     try:
@@ -237,7 +356,7 @@ async def save_settings(request: SettingsRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.get("/api/settings")
+@router.get("/settings")
 async def get_settings():
     """Retrieves current application settings."""
     try:
@@ -253,7 +372,7 @@ async def get_settings():
 # Dashboard Configuration Endpoints
 # -----------------------------------------------------------------------------
 
-@router.get("/api/dashboard")
+@router.get("/dashboard")
 async def get_dashboard_config():
     """Retrieves the saved dashboard layout and widgets."""
     try:
@@ -262,7 +381,7 @@ async def get_dashboard_config():
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/api/dashboard")
+@router.post("/dashboard")
 async def save_dashboard_config(request: DashboardConfigRequest):
     """Saves the dashboard configuration."""
     try:
@@ -287,7 +406,7 @@ async def save_dashboard_config(request: DashboardConfigRequest):
 # Data Access Endpoints
 # -----------------------------------------------------------------------------
 
-@router.get("/api/days/{date_str}", response_model=DayDataResponse)
+@router.get("/days/{date_str}", response_model=DayDataResponse)
 async def get_day_data(
     date_str: str, 
     include_details: bool = False,
@@ -354,7 +473,7 @@ async def get_day_data(
         logger.error(f"Error fetching day data: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.get("/api/query")
+@router.get("/query")
 def query_data(
     path: str,
     start_date: Optional[date] = None,
@@ -460,7 +579,7 @@ def query_data(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/api/schema")
+@router.get("/schema")
 def get_schema():
     """
     Introspects the database models to return a schema definition.
@@ -524,7 +643,7 @@ def get_schema():
 # Data Ingestion Endpoints (Uploads)
 # -----------------------------------------------------------------------------
 
-@router.post("/api/ingest/zip")
+@router.post("/ingest/zip")
 async def ingest_zip(file: UploadFile = File(...), db: Session = Depends(get_db)):
     """
     Endpoint for uploading and ingesting an Oura export ZIP file manually.
