@@ -8,6 +8,13 @@ import { WidgetEditorPanel } from "@/components/dashboard/WidgetEditorPanel";
 import { ChatPanel } from "@/components/dashboard/ChatPanel";
 import { useChat } from "@/hooks/useChat";
 import { ChatPage } from "@/components/dashboard/ChatPage";
+import { DailyTodayPage } from "@/pages/daily-core/DailyTodayPage";
+import { HabitsPage } from "@/pages/daily-core/HabitsPage";
+import { NutritionPage } from "@/pages/daily-core/NutritionPage";
+import { FastingPage } from "@/pages/daily-core/FastingPage";
+import { WeightPage } from "@/pages/daily-core/WeightPage";
+import { WorkoutsPage } from "@/pages/daily-core/WorkoutsPage";
+import { AppearancePage } from "@/pages/daily-core/AppearancePage";
 
 function DashboardApp() {
   const {
@@ -98,6 +105,7 @@ function DashboardApp() {
       // Navigation
       activeView={activeView}
       onChatPageSelect={() => setActiveView('chat-page')}
+      onDailyCoreSelect={(view) => setActiveView(view)}
 
       headerActions={
         activeView === 'dashboard' ? (
@@ -138,14 +146,28 @@ function DashboardApp() {
           data={data}
           selectedDate={selectedDate}
         />
-      ) : (
+      ) : activeView === 'chat-page' ? (
         <ChatPage
           messages={messages}
           isLoading={isLoading}
           onSend={sendMessage}
           onClear={clearHistory}
         />
-      )}
+      ) : activeView === 'daily-today' ? (
+        <DailyTodayPage selectedDate={selectedDate} />
+      ) : activeView === 'habits' ? (
+        <HabitsPage selectedDate={selectedDate} />
+      ) : activeView === 'nutrition' ? (
+        <NutritionPage selectedDate={selectedDate} />
+      ) : activeView === 'fasting' ? (
+        <FastingPage />
+      ) : activeView === 'weight' ? (
+        <WeightPage selectedDate={selectedDate} />
+      ) : activeView === 'workouts' ? (
+        <WorkoutsPage selectedDate={selectedDate} />
+      ) : activeView === 'appearance' ? (
+        <AppearancePage />
+      ) : null}
     </MainLayout>
   );
 }

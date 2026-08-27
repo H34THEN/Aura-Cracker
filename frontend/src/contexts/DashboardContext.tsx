@@ -13,7 +13,16 @@ const EMPTY_DASHBOARD: Dashboard = {
 };
 
 type PanelType = 'none' | 'chat' | 'editor' | 'settings';
-type ViewType = 'dashboard' | 'chat-page';
+export type ViewType =
+  | 'dashboard'
+  | 'chat-page'
+  | 'daily-today'
+  | 'habits'
+  | 'nutrition'
+  | 'fasting'
+  | 'weight'
+  | 'workouts'
+  | 'appearance';
 
 interface DashboardContextType {
     // Dashboard State

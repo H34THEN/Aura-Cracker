@@ -12,7 +12,14 @@ import {
     MoreVertical,
     Trash2,
     Edit2,
-    Sparkles
+    Sparkles,
+    Sun,
+    Target,
+    Apple,
+    Timer,
+    Scale,
+    Dumbbell,
+    Palette,
 } from "lucide-react";
 import {
     DropdownMenu,
@@ -21,6 +28,7 @@ import {
     DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import type { Dashboard } from "@/types";
+import type { ViewType } from "@/contexts/DashboardContext";
 
 interface AppSidebarProps {
     className?: string;
@@ -32,7 +40,8 @@ interface AppSidebarProps {
     onDashboardRename: (id: string, newName: string) => void;
     onSettingsClick?: () => void;
     onChatPageSelect?: () => void;
-    activeView?: 'dashboard' | 'chat-page';
+    activeView?: ViewType;
+    onDailyCoreSelect?: (view: ViewType) => void;
 }
 
 export function AppSidebar({
@@ -45,7 +54,8 @@ export function AppSidebar({
     onDashboardRename,
     onSettingsClick,
     onChatPageSelect,
-    activeView = 'dashboard'
+    activeView = 'dashboard',
+    onDailyCoreSelect,
 }: AppSidebarProps) {
     const [collapsed, setCollapsed] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -181,6 +191,39 @@ export function AppSidebar({
                         <Sparkles className="h-5 w-5 shrink-0" />
                         {!collapsed && <span className="truncate flex-1 text-left">AI Chat</span>}
                     </Button>
+                </div>
+
+                {/* Daily Core */}
+                {!collapsed && (
+                    <div className="px-4 pt-4 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        Daily Core
+                    </div>
+                )}
+                <div className="px-2 space-y-1">
+                    {([
+                        { view: 'daily-today' as ViewType, icon: Sun, label: 'Today' },
+                        { view: 'habits' as ViewType, icon: Target, label: 'Habits' },
+                        { view: 'nutrition' as ViewType, icon: Apple, label: 'Nutrition' },
+                        { view: 'fasting' as ViewType, icon: Timer, label: 'Fasting' },
+                        { view: 'weight' as ViewType, icon: Scale, label: 'Weight' },
+                        { view: 'workouts' as ViewType, icon: Dumbbell, label: 'Workouts' },
+                        { view: 'appearance' as ViewType, icon: Palette, label: 'Appearance' },
+                    ]).map(({ view, icon: Icon, label }) => (
+                        <Button
+                            key={view}
+                            variant={activeView === view ? "secondary" : "ghost"}
+                            className={cn(
+                                "w-full justify-start gap-3",
+                                collapsed ? "px-2 justify-center" : "px-4",
+                                activeView === view && "bg-secondary/50"
+                            )}
+                            onClick={() => onDailyCoreSelect?.(view)}
+                            title={collapsed ? label : undefined}
+                        >
+                            <Icon className="h-5 w-5 shrink-0" />
+                            {!collapsed && <span className="truncate flex-1 text-left">{label}</span>}
+                        </Button>
+                    ))}
                 </div>
             </ScrollArea>
 

@@ -6,7 +6,19 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import type { Dashboard } from "@/types";
+import type { ViewType } from "@/contexts/DashboardContext";
 import { ModeToggle } from "@/components/mode-toggle";
+
+const VIEW_TITLES: Partial<Record<ViewType, string>> = {
+    'daily-today': 'Today',
+    habits: 'Habits',
+    nutrition: 'Nutrition',
+    fasting: 'Fasting',
+    weight: 'Weight',
+    workouts: 'Workouts',
+    appearance: 'Appearance',
+    'chat-page': 'AI Chat',
+};
 
 interface MainLayoutProps {
     children: React.ReactNode;
@@ -27,8 +39,9 @@ interface MainLayoutProps {
     onDashboardRename: (id: string, newName: string) => void;
 
     // Navigation
-    activeView?: 'dashboard' | 'chat-page';
+    activeView?: ViewType;
     onChatPageSelect?: () => void;
+    onDailyCoreSelect?: (view: ViewType) => void;
 }
 
 export function MainLayout({
@@ -47,9 +60,14 @@ export function MainLayout({
     onDashboardDelete,
     onDashboardRename,
     activeView,
-    onChatPageSelect
+    onChatPageSelect,
+    onDailyCoreSelect,
 }: MainLayoutProps) {
     const activeDashboardName = dashboards.find(d => d.id === activeDashboardId)?.name || "Dashboard";
+    const pageTitle = activeView && VIEW_TITLES[activeView]
+        ? VIEW_TITLES[activeView]
+        : activeDashboardName;
+    const showDatePicker = activeView !== 'appearance' && activeView !== 'chat-page';
 
     return (
         <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
@@ -64,6 +82,7 @@ export function MainLayout({
                 onDashboardRename={onDashboardRename}
                 activeView={activeView}
                 onChatPageSelect={onChatPageSelect}
+                onDailyCoreSelect={onDailyCoreSelect}
             />
 
             {/* Main Content Area */}
@@ -71,7 +90,9 @@ export function MainLayout({
                 {/* Header */}
                 <header className="h-16 border-b flex items-center justify-between px-6 bg-card/50 backdrop-blur supports-[backdrop-filter]:bg-card/50">
                     <div className="flex items-center gap-4">
-                        <h1 className="text-xl font-semibold">{activeDashboardName}</h1>
+                        <h1 className="text-xl font-semibold">{pageTitle}</h1>
+                        {showDatePicker && (
+                        <>
                         <div className="h-6 w-px bg-border" />
 
                         <div className="flex items-center gap-1">
@@ -128,6 +149,8 @@ export function MainLayout({
                                 <ChevronRight className="h-4 w-4" />
                             </Button>
                         </div>
+                        </>
+                        )}
                     </div>
 
                     <div className="flex items-center gap-2">
