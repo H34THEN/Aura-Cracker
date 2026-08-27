@@ -13,13 +13,21 @@ interface DailyTodayPageProps {
 
 function extractOuraScore(oura: Record<string, unknown> | null | undefined, key: string): number | null {
   if (!oura) return null;
-  const val = oura[key];
-  if (typeof val === "number") return val;
-  if (val && typeof val === "object" && "score" in (val as object)) {
-    const s = (val as { score?: unknown }).score;
-    return typeof s === "number" ? s : null;
+  for (const candidate of [key, `${key}_score`]) {
+    const val = oura[candidate];
+    if (typeof val === "number") return val;
+    if (val && typeof val === "object" && "score" in (val as object)) {
+      const s = (val as { score?: unknown }).score;
+      if (typeof s === "number") return s;
+    }
   }
   return null;
+}
+
+function extractOuraSteps(oura: Record<string, unknown> | null | undefined): number | null {
+  if (!oura) return null;
+  const val = oura.steps;
+  return typeof val === "number" ? val : null;
 }
 
 export function DailyTodayPage({ selectedDate }: DailyTodayPageProps) {
@@ -72,7 +80,8 @@ export function DailyTodayPage({ selectedDate }: DailyTodayPageProps) {
   const sleepScore = extractOuraScore(oura, "sleep");
   const readinessScore = extractOuraScore(oura, "readiness");
   const activityScore = extractOuraScore(oura, "activity");
-  const hasOura = sleepScore != null || readinessScore != null || activityScore != null;
+  const steps = extractOuraSteps(oura);
+  const hasOura = sleepScore != null || readinessScore != null || activityScore != null || steps != null;
 
   const dueHabits = summary.habits.filter((h) => h.due);
   const completedHabits = dueHabits.filter((h) => h.completed);
@@ -88,10 +97,11 @@ export function DailyTodayPage({ selectedDate }: DailyTodayPageProps) {
       <HudPanel>
         <SectionHeader title="Oura" description={hasOura ? undefined : "No Oura data synced for this day"} />
         {hasOura ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <MetricTile label="Sleep" value={sleepScore} missing={sleepScore == null} />
             <MetricTile label="Readiness" value={readinessScore} missing={readinessScore == null} />
             <MetricTile label="Activity" value={activityScore} missing={activityScore == null} />
+            <MetricTile label="Steps" value={steps} missing={steps == null} />
           </div>
         ) : (
           <p className="text-sm text-[hsl(var(--text-muted))]">Connect Oura sync to see scores here.</p>

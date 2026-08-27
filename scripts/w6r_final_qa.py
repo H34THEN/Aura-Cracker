@@ -107,7 +107,7 @@ def upload_oura_zip(zip_path: str) -> dict:
         f"Content-Type: {mimetypes.guess_type(path.name)[0] or 'application/zip'}\r\n\r\n"
     ).encode("utf-8") + path.read_bytes() + f"\r\n--{boundary}--\r\n".encode("utf-8")
     req = urllib.request.Request(
-        f"{BASE}/api/upload-zip",
+        f"{BASE}/api/ingest/zip",
         data=body,
         headers={
             "Authorization": f"Bearer {token}",

@@ -83,6 +83,7 @@ data class SyncStatusResponse(
 data class DailySummaryResponse(
     val date: String,
     @Json(name = "profile_id") val profileId: String,
+    val oura: Map<String, Any?>? = null,
     val habits: List<Map<String, Any?>> = emptyList(),
     val nutrition: Map<String, Any?> = emptyMap(),
     val fasting: Map<String, Any?>? = null,
