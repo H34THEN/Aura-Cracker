@@ -54,3 +54,13 @@ oura-downloads/
 .idea/
 *.swp
 *.swo
+
+# Android
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/**/build/
+android/**/*.apk
+android/**/*.aab
+android/**/captures/
+android/.cxx/
