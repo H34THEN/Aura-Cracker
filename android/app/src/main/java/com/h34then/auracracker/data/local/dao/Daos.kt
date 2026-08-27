@@ -36,6 +36,9 @@ interface HabitDao {
     @Query("SELECT * FROM habits WHERE deletedAt IS NULL ORDER BY name")
     fun observeActiveHabits(): Flow<List<HabitEntity>>
 
+    @Query("SELECT * FROM habits WHERE deletedAt IS NULL ORDER BY name")
+    fun observeAllActive(): Flow<List<HabitEntity>>
+
     @Query("SELECT * FROM habits WHERE id = :id")
     suspend fun getById(id: String): HabitEntity?
 
@@ -51,6 +54,9 @@ interface HabitEntryDao {
     @Query("SELECT * FROM habit_entries WHERE logDate = :date AND deletedAt IS NULL")
     fun observeForDate(date: String): Flow<List<HabitEntryEntity>>
 
+    @Query("SELECT * FROM habit_entries WHERE id = :id")
+    suspend fun getById(id: String): HabitEntryEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: HabitEntryEntity)
 
@@ -60,6 +66,12 @@ interface HabitEntryDao {
 
 @Dao
 interface FoodDao {
+    @Query("SELECT * FROM foods WHERE deletedAt IS NULL ORDER BY name")
+    fun observeAll(): Flow<List<FoodEntity>>
+
+    @Query("SELECT * FROM foods WHERE id = :id")
+    suspend fun getById(id: String): FoodEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: FoodEntity)
 
@@ -71,6 +83,9 @@ interface FoodDao {
 interface FoodDiaryDao {
     @Query("SELECT * FROM food_diary_entries WHERE logDate = :date AND deletedAt IS NULL ORDER BY loggedAt")
     fun observeForDate(date: String): Flow<List<FoodDiaryEntryEntity>>
+
+    @Query("SELECT * FROM food_diary_entries WHERE id = :id")
+    suspend fun getById(id: String): FoodDiaryEntryEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: FoodDiaryEntryEntity)
@@ -84,8 +99,17 @@ interface FastSessionDao {
     @Query("SELECT * FROM fast_sessions WHERE logDate = :date AND deletedAt IS NULL ORDER BY startedAt DESC")
     fun observeForDate(date: String): Flow<List<FastSessionEntity>>
 
+    @Query("SELECT * FROM fast_sessions WHERE deletedAt IS NULL ORDER BY startedAt DESC LIMIT 30")
+    fun observeRecent(): Flow<List<FastSessionEntity>>
+
+    @Query("SELECT * FROM fast_sessions WHERE endedAt IS NULL AND deletedAt IS NULL LIMIT 1")
+    fun observeActive(): Flow<FastSessionEntity?>
+
     @Query("SELECT * FROM fast_sessions WHERE endedAt IS NULL AND deletedAt IS NULL LIMIT 1")
     suspend fun getActive(): FastSessionEntity?
+
+    @Query("SELECT * FROM fast_sessions WHERE id = :id")
+    suspend fun getById(id: String): FastSessionEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: FastSessionEntity)
@@ -99,8 +123,14 @@ interface WeightEntryDao {
     @Query("SELECT * FROM weight_entries WHERE logDate = :date AND deletedAt IS NULL ORDER BY measuredAt DESC")
     fun observeForDate(date: String): Flow<List<WeightEntryEntity>>
 
+    @Query("SELECT * FROM weight_entries WHERE deletedAt IS NULL ORDER BY measuredAt DESC LIMIT 30")
+    fun observeRecent(): Flow<List<WeightEntryEntity>>
+
     @Query("SELECT * FROM weight_entries WHERE deletedAt IS NULL ORDER BY measuredAt DESC LIMIT 1")
     fun observeLatest(): Flow<WeightEntryEntity?>
+
+    @Query("SELECT * FROM weight_entries WHERE id = :id")
+    suspend fun getById(id: String): WeightEntryEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: WeightEntryEntity)
@@ -111,6 +141,9 @@ interface WeightEntryDao {
 
 @Dao
 interface ExerciseDao {
+    @Query("SELECT * FROM exercises WHERE deletedAt IS NULL AND status = 'active' ORDER BY name")
+    fun observeActive(): Flow<List<ExerciseEntity>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: ExerciseEntity)
 
@@ -122,6 +155,12 @@ interface ExerciseDao {
 interface WorkoutSessionDao {
     @Query("SELECT * FROM workout_sessions WHERE logDate = :date AND deletedAt IS NULL ORDER BY startedAt DESC")
     fun observeForDate(date: String): Flow<List<WorkoutSessionEntity>>
+
+    @Query("SELECT * FROM workout_sessions WHERE deletedAt IS NULL ORDER BY startedAt DESC LIMIT 30")
+    fun observeRecent(): Flow<List<WorkoutSessionEntity>>
+
+    @Query("SELECT * FROM workout_sessions WHERE id = :id")
+    suspend fun getById(id: String): WorkoutSessionEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: WorkoutSessionEntity)
@@ -173,12 +212,18 @@ interface OutboxDao {
 
     @Query("DELETE FROM outbox WHERE mutationId = :mutationId")
     suspend fun delete(mutationId: String)
+
+    @Query("DELETE FROM outbox WHERE entityType = :entityType AND entityId = :entityId")
+    suspend fun deleteByEntity(entityType: String, entityId: String)
 }
 
 @Dao
 interface ConflictDao {
     @Query("SELECT * FROM conflicts WHERE resolved = 0 ORDER BY detectedAt DESC")
     fun observeUnresolved(): Flow<List<ConflictEntity>>
+
+    @Query("SELECT * FROM conflicts WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Long): ConflictEntity?
 
     @Query("SELECT COUNT(*) FROM conflicts WHERE resolved = 0")
     fun observeUnresolvedCount(): Flow<Int>

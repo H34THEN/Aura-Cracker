@@ -19,6 +19,7 @@ class SyncCoordinator(
     private val apiProvider: () -> AuraApiService?,
     private val outboxManager: OutboxManager,
     private val changeApplier: ChangeApplier,
+    private val conflictResolver: ConflictResolver,
 ) {
     private val _syncState = MutableStateFlow(SyncState.IDLE)
     val syncState: StateFlow<String> = _syncState.asStateFlow()
@@ -73,11 +74,18 @@ class SyncCoordinator(
                 "applied", "duplicate" -> outboxManager.markSent(result.mutationId)
                 "conflict" -> {
                     val row = pending.first { it.mutationId == result.mutationId }
+                    val localPayload = JsonCodec.mapFromJson(row.payloadJson)
+                    val profileId = db.profileDao().getProfile()?.id
+                    if (profileId != null) {
+                        val cursor = db.syncCursorDao().get(profileId)?.cursor ?: 0L
+                        pullChanges(profileId, cursor, api)
+                    }
+                    val serverPayload = conflictResolver.fetchServerPayload(row.entityType, row.entityId)
                     changeApplier.recordConflict(
                         entityType = row.entityType,
                         entityId = row.entityId,
-                        localPayload = JsonCodec.mapFromJson(row.payloadJson),
-                        serverPayload = emptyMap(),
+                        localPayload = localPayload,
+                        serverPayload = serverPayload,
                     )
                     outboxManager.markConflict(result.mutationId, result.message)
                 }

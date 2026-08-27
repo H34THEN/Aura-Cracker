@@ -106,6 +106,7 @@ fun SyncScreen(
     viewModel: SyncViewModel,
     profileId: String?,
     onBack: () -> Unit,
+    onOpenConflict: (Long) -> Unit = {},
 ) {
     val diagnostics by viewModel.diagnostics.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
@@ -146,7 +147,9 @@ fun SyncScreen(
                     Text("No unresolved conflicts")
                 } else {
                     diagnostics.conflicts.forEach { c ->
-                        Text("• ${c.entityType}/${c.entityId}")
+                        Button(onClick = { onOpenConflict(c.id) }, modifier = Modifier.fillMaxWidth()) {
+                            Text("${c.entityType}/${c.entityId}")
+                        }
                     }
                 }
             }

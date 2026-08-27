@@ -19,8 +19,11 @@ class ChangeApplier(
     private val db: AuraDatabase,
 ) {
     suspend fun apply(change: SyncChangeItem) {
-        val payload = change.payload
-        when (change.entityType) {
+        applyFromPayload(change.entityType, change.payload)
+    }
+
+    suspend fun applyFromPayload(entityType: String, payload: Map<String, Any?>) {
+        when (entityType) {
             "habit" -> db.habitDao().upsert(mapHabit(payload))
             "habit_entry" -> db.habitEntryDao().upsert(mapHabitEntry(payload))
             "food" -> db.foodDao().upsert(mapFood(payload))

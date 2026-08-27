@@ -9,15 +9,18 @@ import com.h34then.auracracker.data.repository.LocalWriteRepository
 import com.h34then.auracracker.data.repository.TodayRepository
 import com.h34then.auracracker.data.security.SecureTokenStore
 import com.h34then.auracracker.data.sync.ChangeApplier
+import com.h34then.auracracker.data.sync.ConflictResolver
 import com.h34then.auracracker.data.sync.OutboxManager
 import com.h34then.auracracker.data.sync.SyncCoordinator
 import com.h34then.auracracker.health.HealthConnectAdapter
+import com.h34then.auracracker.ui.theme.ThemePreferences
 import com.h34then.auracracker.util.NetworkMonitor
 
 class AppContainer(context: Context) {
     val tokenStore = SecureTokenStore(context)
     val networkMonitor = NetworkMonitor(context)
     val healthConnect = HealthConnectAdapter(context)
+    val themePreferences = ThemePreferences(context)
 
     val database: AuraDatabase = Room.databaseBuilder(
         context,
@@ -42,11 +45,13 @@ class AppContainer(context: Context) {
 
     val outboxManager = OutboxManager(database.outboxDao())
     val changeApplier = ChangeApplier(database)
+    val conflictResolver = ConflictResolver(database, outboxManager, changeApplier)
     val syncCoordinator = SyncCoordinator(
         db = database,
         apiProvider = { api() },
         outboxManager = outboxManager,
         changeApplier = changeApplier,
+        conflictResolver = conflictResolver,
     )
     val todayRepository = TodayRepository(database)
     val localWriteRepository = LocalWriteRepository(database, outboxManager)
