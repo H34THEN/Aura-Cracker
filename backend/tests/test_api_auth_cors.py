@@ -45,6 +45,19 @@ def test_cors_configured_origin(app_client):
     )
 
 
+def test_cors_preflight_allowed_in_server_mode(server_client):
+    client, _token = server_client
+    res = client.options(
+        "/api/settings",
+        headers={
+            "Origin": "http://127.0.0.1:5173",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert res.status_code in (200, 204)
+    assert res.headers.get("access-control-allow-origin") == "http://127.0.0.1:5173"
+
+
 def test_cors_rejects_unknown_origin(app_client):
     res = app_client.get(
         "/api/settings", headers={"Origin": "https://evil.example"}

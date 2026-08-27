@@ -197,6 +197,8 @@ def create_app() -> FastAPI:
     @application.middleware("http")
     async def auth_middleware(request, call_next):
         path = request.url.path
+        if request.method == "OPTIONS":
+            return await call_next(request)
         if path in {"/health", "/api/health", "/api/v1/health", "/docs", "/openapi.json", "/redoc"}:
             return await call_next(request)
         if path.startswith("/api"):

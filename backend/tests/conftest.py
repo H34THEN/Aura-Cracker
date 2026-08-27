@@ -57,7 +57,7 @@ def server_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("AURA_MODE", "server")
     monkeypatch.setenv("AURA_HOST", "0.0.0.0")
     monkeypatch.setenv("AURA_API_TOKEN", token)
-    monkeypatch.setenv("AURA_CORS_ORIGINS", "http://localhost:5173")
+    monkeypatch.setenv("AURA_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
 
     from backend.src.settings import reset_settings_cache
     from backend.src.paths import configure_paths
