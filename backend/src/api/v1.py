@@ -1,12 +1,16 @@
 """Versioned API surface (`/api/v1`).
 
-Handlers are defined once in ``routes.py`` and mounted under both
-``/api`` (legacy Electron) and ``/api/v1`` (shared clients).
-This module exists so documentation and imports can point at the
-versioned entry explicitly.
+Legacy Oura/automation routes are shared with `/api` for Electron compatibility.
+Daily Core routes are mounted only under `/api/v1`.
 """
 
-from backend.src.api.routes import router as _legacy_handlers
+from __future__ import annotations
 
-# Re-export the same router object; main.py mounts it with prefix=/api/v1.
-router = _legacy_handlers
+from fastapi import APIRouter
+
+from backend.src.api.routes import router as legacy_router
+from backend.src.daily_core.routes import router as daily_core_router
+
+router = APIRouter()
+router.include_router(legacy_router)
+router.include_router(daily_core_router)

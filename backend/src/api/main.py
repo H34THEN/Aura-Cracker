@@ -230,6 +230,14 @@ def create_app() -> FastAPI:
                     )
         return await call_next(request)
 
+    # Daily Core structured errors
+    from backend.src.daily_core.exceptions import DailyCoreError
+    from backend.src.daily_core.routes import _error_response
+
+    @application.exception_handler(DailyCoreError)
+    async def daily_core_error_handler(request, exc: DailyCoreError):
+        return _error_response(exc)
+
     # Optional static SPA (dev/packaged)
     current_dir = os.path.dirname(os.path.abspath(__file__))
     dist_dir = os.path.join(current_dir, "../../../frontend/dist")
