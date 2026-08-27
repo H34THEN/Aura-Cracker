@@ -19,6 +19,7 @@ from backend.src.daily_core.base import (
     soft_delete,
 )
 from backend.src.daily_core.deps import get_current_profile
+from backend.src.daily_core.sync.hooks import mark_sync
 from backend.src.daily_core.exceptions import (
     ActiveFastConflictError,
     DailyCoreError,
@@ -138,6 +139,7 @@ def create_habit(
     )
     apply_sync_create(habit, profile_id=profile.id, record_id=body.id)
     db.add(habit)
+    mark_sync(db, profile.id, habit, "habit", "create")
     db.commit()
     db.refresh(habit)
     return habit
@@ -218,6 +220,7 @@ def update_habit(
     habit = get_or_404(db, Habit, habit_id, profile_id=profile.id)
     updates = body.model_dump(exclude={"revision"}, exclude_none=True)
     apply_sync_update(habit, expected_revision=body.revision, updates=updates)
+    mark_sync(db, profile.id, habit, "habit", "update")
     db.commit()
     db.refresh(habit)
     return habit
@@ -234,6 +237,7 @@ def archive_habit(
     apply_sync_update(
         habit, expected_revision=revision, updates={"status": "archived"}
     )
+    mark_sync(db, profile.id, habit, "habit", "update")
     db.commit()
     db.refresh(habit)
     return habit
@@ -257,6 +261,7 @@ def create_habit_entry(
     )
     apply_sync_create(entry, profile_id=profile.id, record_id=body.id)
     db.add(entry)
+    mark_sync(db, profile.id, entry, "habit_entry", "create")
     db.commit()
     db.refresh(entry)
     return entry
@@ -293,6 +298,7 @@ def update_habit_entry(
     entry = get_or_404(db, HabitEntry, entry_id, profile_id=profile.id)
     updates = body.model_dump(exclude={"revision"}, exclude_none=True)
     apply_sync_update(entry, expected_revision=body.revision, updates=updates)
+    mark_sync(db, profile.id, entry, "habit_entry", "update")
     db.commit()
     db.refresh(entry)
     return entry
@@ -307,6 +313,7 @@ def delete_habit_entry(
 ):
     entry = get_or_404(db, HabitEntry, entry_id, profile_id=profile.id)
     soft_delete(entry, expected_revision=revision)
+    mark_sync(db, profile.id, entry, "habit_entry", "delete")
     db.commit()
     return None
 
@@ -353,6 +360,7 @@ def create_food(
     )
     apply_sync_create(food, profile_id=profile.id, record_id=body.id)
     db.add(food)
+    mark_sync(db, profile.id, food, "food", "create")
     db.commit()
     db.refresh(food)
     return _food_to_response(db, food)
@@ -393,6 +401,7 @@ def update_food(
     food = get_or_404(db, Food, food_id, profile_id=profile.id)
     updates = body.model_dump(exclude={"revision"}, exclude_none=True)
     apply_sync_update(food, expected_revision=body.revision, updates=updates)
+    mark_sync(db, profile.id, food, "food", "update")
     db.commit()
     db.refresh(food)
     return _food_to_response(db, food)
@@ -407,6 +416,7 @@ def delete_food(
 ):
     food = get_or_404(db, Food, food_id, profile_id=profile.id)
     soft_delete(food, expected_revision=revision)
+    mark_sync(db, profile.id, food, "food", "delete")
     db.commit()
     return None
 
@@ -464,6 +474,7 @@ def create_food_diary_entry(
     )
     apply_sync_create(entry, profile_id=profile.id, record_id=body.id)
     db.add(entry)
+    mark_sync(db, profile.id, entry, "food_diary_entry", "create")
     db.commit()
     db.refresh(entry)
     return entry
@@ -500,6 +511,7 @@ def update_food_diary_entry(
     entry = get_or_404(db, FoodDiaryEntry, entry_id, profile_id=profile.id)
     updates = body.model_dump(exclude={"revision"}, exclude_none=True)
     apply_sync_update(entry, expected_revision=body.revision, updates=updates)
+    mark_sync(db, profile.id, entry, "food_diary_entry", "update")
     db.commit()
     db.refresh(entry)
     return entry
@@ -514,6 +526,7 @@ def delete_food_diary_entry(
 ):
     entry = get_or_404(db, FoodDiaryEntry, entry_id, profile_id=profile.id)
     soft_delete(entry, expected_revision=revision)
+    mark_sync(db, profile.id, entry, "food_diary_entry", "delete")
     db.commit()
     return None
 
@@ -552,6 +565,7 @@ def create_recipe(
                 order_index=ing.order_index or idx,
             )
         )
+    mark_sync(db, profile.id, recipe, "recipe", "create")
     db.commit()
     db.refresh(recipe)
     return _recipe_response(db, recipe)
@@ -632,6 +646,7 @@ def create_saved_meal(
                 order_index=item.order_index or idx,
             )
         )
+    mark_sync(db, profile.id, meal, "saved_meal", "create")
     db.commit()
     db.refresh(meal)
     return _saved_meal_response(db, meal)
@@ -748,6 +763,7 @@ def start_fast(
     )
     apply_sync_create(fast, profile_id=profile.id, record_id=body.id)
     db.add(fast)
+    mark_sync(db, profile.id, fast, "fast_session", "create")
     db.commit()
     db.refresh(fast)
     return _fast_response(fast)
@@ -775,6 +791,7 @@ def end_fast(
     if body.notes is not None:
         updates["notes"] = body.notes
     apply_sync_update(fast, expected_revision=body.revision, updates=updates)
+    mark_sync(db, profile.id, fast, "fast_session", "update")
     db.commit()
     db.refresh(fast)
     return _fast_response(fast)
@@ -832,6 +849,7 @@ def update_fast(
     if end and ensure_utc(end) < ensure_utc(start):
         raise ValidationError("ended_at must be after started_at")
     apply_sync_update(fast, expected_revision=body.revision, updates=updates)
+    mark_sync(db, profile.id, fast, "fast_session", "update")
     db.commit()
     db.refresh(fast)
     return _fast_response(fast)
@@ -860,6 +878,7 @@ def create_weight_entry(
     )
     apply_sync_create(entry, profile_id=profile.id, record_id=body.id)
     db.add(entry)
+    mark_sync(db, profile.id, entry, "weight_entry", "create")
     db.commit()
     db.refresh(entry)
     return entry
@@ -951,6 +970,7 @@ def update_weight_entry(
     if "measured_at" in updates:
         updates["measured_at"] = ensure_utc(updates["measured_at"])
     apply_sync_update(entry, expected_revision=body.revision, updates=updates)
+    mark_sync(db, profile.id, entry, "weight_entry", "update")
     db.commit()
     db.refresh(entry)
     return entry
@@ -965,6 +985,7 @@ def delete_weight_entry(
 ):
     entry = get_or_404(db, WeightEntry, entry_id, profile_id=profile.id)
     soft_delete(entry, expected_revision=revision)
+    mark_sync(db, profile.id, entry, "weight_entry", "delete")
     db.commit()
     return None
 
@@ -1004,6 +1025,7 @@ def create_exercise(
                 notes=vid.notes,
             )
         )
+    mark_sync(db, profile.id, exercise, "exercise", "create")
     db.commit()
     db.refresh(exercise)
     return _exercise_response(db, exercise)
@@ -1081,6 +1103,7 @@ def update_exercise(
     exercise = get_or_404(db, Exercise, exercise_id, profile_id=profile.id)
     updates = body.model_dump(exclude={"revision"}, exclude_none=True)
     apply_sync_update(exercise, expected_revision=body.revision, updates=updates)
+    mark_sync(db, profile.id, exercise, "exercise", "update")
     db.commit()
     db.refresh(exercise)
     return _exercise_response(db, exercise)
@@ -1108,6 +1131,7 @@ def create_workout(
     db.add(session)
     db.flush()
     _add_session_exercises(db, session.id, body.exercises)
+    mark_sync(db, profile.id, session, "workout_session", "create")
     db.commit()
     db.refresh(session)
     return _workout_response(db, session)
@@ -1241,6 +1265,7 @@ def complete_workout(
         expected_revision=revision,
         updates={"status": "completed", "ended_at": utc_now()},
     )
+    mark_sync(db, profile.id, session, "workout_session", "update")
     db.commit()
     db.refresh(session)
     return _workout_response(db, session)
@@ -1259,6 +1284,7 @@ def cancel_workout(
         expected_revision=revision,
         updates={"status": "cancelled", "ended_at": utc_now()},
     )
+    mark_sync(db, profile.id, session, "workout_session", "update")
     db.commit()
     db.refresh(session)
     return _workout_response(db, session)
