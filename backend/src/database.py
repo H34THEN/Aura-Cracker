@@ -13,6 +13,7 @@ from .models import Base
 
 # Register Daily Core ORM tables with Base.metadata before create_all
 import backend.src.daily_core.models  # noqa: F401,E402
+import backend.src.daily_core.sync.hooks  # noqa: F401,E402 — registers before_commit listener
 from .paths import get_database_path, get_db_backup_dir, get_user_data_dir
 
 logger = logging.getLogger("Database")

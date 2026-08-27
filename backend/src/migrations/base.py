@@ -14,7 +14,7 @@ from sqlalchemy.engine import Connection, Engine
 
 logger = logging.getLogger("Migrations")
 
-CURRENT_SCHEMA_VERSION = 2
+CURRENT_SCHEMA_VERSION = 3
 
 
 @dataclass(frozen=True)

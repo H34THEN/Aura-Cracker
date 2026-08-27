@@ -331,3 +331,39 @@ class WorkoutSet(Base):
     rir: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     rest_seconds: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
+
+# --- Sync protocol ---
+
+
+class SyncChange(Base):
+    __tablename__ = "sync_changes"
+    __table_args__ = (
+        Index("ix_sync_changes_profile_sequence", "profile_id", "sequence"),
+    )
+
+    sequence: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    profile_id: Mapped[str] = mapped_column(String(36), index=True)
+    entity_type: Mapped[str] = mapped_column(String(64))
+    entity_id: Mapped[str] = mapped_column(String(36))
+    operation: Mapped[str] = mapped_column(String(16))
+    revision: Mapped[int] = mapped_column(Integer)
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    payload_json: Mapped[str] = mapped_column(Text)
+
+
+class AppliedMutation(Base):
+    __tablename__ = "applied_mutations"
+    __table_args__ = (
+        Index("ix_applied_mutations_profile", "profile_id"),
+    )
+
+    mutation_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    profile_id: Mapped[str] = mapped_column(String(36))
+    entity_type: Mapped[str] = mapped_column(String(64))
+    entity_id: Mapped[str] = mapped_column(String(36))
+    operation: Mapped[str] = mapped_column(String(16))
+    result_status: Mapped[str] = mapped_column(String(32))
+    server_revision: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    sync_sequence: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    applied_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
