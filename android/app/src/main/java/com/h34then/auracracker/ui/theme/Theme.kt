@@ -1,32 +1,50 @@
 package com.h34then.auracracker.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 
-private val AuraDarkColorScheme = darkColorScheme(
-    primary = AuraPrimary,
-    onPrimary = AuraOnPrimary,
-    primaryContainer = AuraPrimaryContainer,
-    onPrimaryContainer = AuraOnBackground,
-    secondary = AuraSecondary,
-    onSecondary = AuraOnPrimary,
-    background = AuraBackground,
-    onBackground = AuraOnBackground,
-    surface = AuraSurface,
-    onSurface = AuraOnSurface,
-    surfaceVariant = AuraSurfaceVariant,
-    onSurfaceVariant = AuraOnSurface,
-    error = AuraError,
-    outline = AuraOutline,
-)
+val LocalAuraPalette = staticCompositionLocalOf { paletteFor(AuraColorway.CIRCE, false) }
 
 @Composable
-fun AuraCrackerTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = AuraDarkColorScheme,
-        typography = AuraTypography,
-        content = content,
+fun AuraCrackerTheme(
+    colorway: AuraColorway = AuraColorway.CIRCE,
+    lowStimulation: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val palette = paletteFor(colorway, lowStimulation)
+    val colorScheme = darkColorScheme(
+        primary = palette.primary,
+        onPrimary = palette.onPrimary,
+        primaryContainer = palette.primaryContainer,
+        onPrimaryContainer = palette.onBackground,
+        secondary = palette.secondary,
+        onSecondary = palette.onPrimary,
+        background = palette.background,
+        onBackground = palette.onBackground,
+        surface = palette.surface,
+        onSurface = palette.onSurface,
+        surfaceVariant = palette.surfaceVariant,
+        onSurfaceVariant = palette.onSurface,
+        error = palette.error,
+        outline = palette.outline,
     )
+    CompositionLocalProvider(LocalAuraPalette provides palette) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = AuraTypography,
+            content = content,
+        )
+    }
+}
+
+object AuraSemanticColors {
+    val success: Color
+        @Composable get() = LocalAuraPalette.current.success
+
+    val warning: Color
+        @Composable get() = LocalAuraPalette.current.warning
 }

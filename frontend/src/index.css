@@ -72,6 +72,184 @@
     --hud-line: var(--border);
     --glow-intensity: 0;
   }
+
+  /* --- Cyberpunk colorways (W6) --- */
+
+  [data-colorway="circe"] {
+    --background: 24 18% 8%;
+    --foreground: 36 30% 92%;
+    --card: 24 16% 11%;
+    --card-foreground: 36 30% 92%;
+    --popover: 24 16% 11%;
+    --popover-foreground: 36 30% 92%;
+    --primary: 36 78% 58%;
+    --primary-foreground: 24 18% 8%;
+    --secondary: 24 12% 16%;
+    --secondary-foreground: 36 30% 92%;
+    --muted: 24 10% 18%;
+    --muted-foreground: 30 12% 55%;
+    --accent: 18 90% 55%;
+    --accent-foreground: 24 18% 8%;
+    --destructive: 0 65% 45%;
+    --border: 30 20% 22%;
+    --ring: 36 78% 58%;
+    --surface: 24 18% 8%;
+    --surface-elevated: 24 16% 11%;
+    --text-primary: 36 30% 92%;
+    --text-muted: 30 12% 55%;
+    --accent-primary: 36 78% 58%;
+    --accent-secondary: 18 90% 55%;
+    --success: 142 55% 42%;
+    --warning: 38 92% 50%;
+    --danger: 0 65% 45%;
+    --hud-line: 30 25% 28%;
+    --glow-intensity: 0.35;
+  }
+
+  [data-colorway="ghost"] {
+    --background: 210 20% 6%;
+    --foreground: 190 40% 92%;
+    --card: 210 18% 9%;
+    --card-foreground: 190 40% 92%;
+    --popover: 210 18% 9%;
+    --popover-foreground: 190 40% 92%;
+    --primary: 190 85% 72%;
+    --primary-foreground: 210 20% 6%;
+    --secondary: 210 15% 14%;
+    --secondary-foreground: 190 40% 92%;
+    --muted: 210 12% 16%;
+    --muted-foreground: 200 15% 55%;
+    --accent: 195 100% 80%;
+    --accent-foreground: 210 20% 6%;
+    --destructive: 0 60% 50%;
+    --border: 200 20% 20%;
+    --ring: 190 85% 72%;
+    --surface: 210 20% 6%;
+    --surface-elevated: 210 18% 9%;
+    --text-primary: 190 40% 92%;
+    --text-muted: 200 15% 55%;
+    --accent-primary: 190 85% 72%;
+    --accent-secondary: 195 100% 80%;
+    --success: 160 60% 45%;
+    --warning: 45 90% 55%;
+    --danger: 0 60% 50%;
+    --hud-line: 195 25% 25%;
+    --glow-intensity: 0.4;
+  }
+
+  [data-colorway="terminal_kittie"] {
+    --background: 280 15% 5%;
+    --foreground: 330 30% 92%;
+    --card: 280 12% 8%;
+    --card-foreground: 330 30% 92%;
+    --popover: 280 12% 8%;
+    --popover-foreground: 330 30% 92%;
+    --primary: 330 100% 65%;
+    --primary-foreground: 280 15% 5%;
+    --secondary: 280 10% 12%;
+    --secondary-foreground: 330 30% 92%;
+    --muted: 280 8% 14%;
+    --muted-foreground: 300 12% 55%;
+    --accent: 285 100% 65%;
+    --accent-foreground: 280 15% 5%;
+    --destructive: 0 70% 50%;
+    --border: 290 20% 18%;
+    --ring: 330 100% 65%;
+    --surface: 280 15% 5%;
+    --surface-elevated: 280 12% 8%;
+    --text-primary: 330 30% 92%;
+    --text-muted: 300 12% 55%;
+    --accent-primary: 330 100% 65%;
+    --accent-secondary: 285 100% 65%;
+    --success: 140 50% 45%;
+    --warning: 50 95% 55%;
+    --danger: 0 70% 50%;
+    --hud-line: 290 25% 22%;
+    --glow-intensity: 0.45;
+  }
+
+  [data-colorway="night_city"] {
+    --background: 220 18% 8%;
+    --foreground: 55 90% 92%;
+    --card: 220 16% 11%;
+    --card-foreground: 55 90% 92%;
+    --popover: 220 16% 11%;
+    --popover-foreground: 55 90% 92%;
+    --primary: 55 95% 52%;
+    --primary-foreground: 220 18% 8%;
+    --secondary: 220 12% 15%;
+    --secondary-foreground: 55 90% 92%;
+    --muted: 220 10% 17%;
+    --muted-foreground: 210 15% 55%;
+    --accent: 185 100% 50%;
+    --accent-foreground: 220 18% 8%;
+    --destructive: 0 65% 48%;
+    --border: 215 18% 22%;
+    --ring: 55 95% 52%;
+    --surface: 220 18% 8%;
+    --surface-elevated: 220 16% 11%;
+    --text-primary: 55 90% 92%;
+    --text-muted: 210 15% 55%;
+    --accent-primary: 55 95% 52%;
+    --accent-secondary: 185 100% 50%;
+    --success: 145 60% 42%;
+    --warning: 38 92% 50%;
+    --danger: 0 65% 48%;
+    --hud-line: 210 20% 28%;
+    --glow-intensity: 0.4;
+  }
+
+  [data-colorway="eva_command"] {
+    --background: 90 15% 6%;
+    --foreground: 90 20% 90%;
+    --card: 90 12% 9%;
+    --card-foreground: 90 20% 90%;
+    --popover: 90 12% 9%;
+    --popover-foreground: 90 20% 90%;
+    --primary: 25 100% 50%;
+    --primary-foreground: 90 15% 6%;
+    --secondary: 90 10% 13%;
+    --secondary-foreground: 90 20% 90%;
+    --muted: 90 8% 15%;
+    --muted-foreground: 85 12% 52%;
+    --accent: 115 100% 52%;
+    --accent-foreground: 90 15% 6%;
+    --destructive: 0 70% 45%;
+    --border: 95 15% 20%;
+    --ring: 25 100% 50%;
+    --surface: 90 15% 6%;
+    --surface-elevated: 90 12% 9%;
+    --text-primary: 90 20% 90%;
+    --text-muted: 85 12% 52%;
+    --accent-primary: 25 100% 50%;
+    --accent-secondary: 115 100% 52%;
+    --success: 115 100% 52%;
+    --warning: 25 100% 50%;
+    --danger: 0 70% 45%;
+    --hud-line: 100 18% 24%;
+    --glow-intensity: 0.35;
+  }
+
+  /* Low-stimulation: disable glow and decorative effects */
+  [data-low-stimulation] {
+    --glow-intensity: 0 !important;
+  }
+
+  [data-low-stimulation] .hud-glow {
+    box-shadow: none !important;
+  }
+
+  [data-low-stimulation] .hud-scanline::after {
+    display: none !important;
+  }
+}
+
+@layer utilities {
+  .hud-glow {
+    box-shadow:
+      0 0 calc(12px * var(--glow-intensity)) hsl(var(--accent-primary) / calc(0.25 * var(--glow-intensity))),
+      inset 0 1px 0 hsl(var(--hud-line) / 0.5);
+  }
 }
 
 @layer base {
