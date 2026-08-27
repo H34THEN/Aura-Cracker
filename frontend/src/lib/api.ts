@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:8000';
+import { apiFetch, getApiBaseUrl } from "./config";
 
 export interface AutomationStatusResponse {
     status: 'idle' | 'login_needed' | 'otp_needed' | 'logged_in' | 'exporting' | 'ready_to_download' | 'downloading' | 'completed' | 'error';
@@ -8,71 +8,74 @@ export interface AutomationStatusResponse {
 export interface ChatMessage {
     role: 'user' | 'assistant';
     content: string;
-    thoughts?: any[];
+    thoughts?: unknown[];
+}
+
+async function readJson(res: Response) {
+    return res.json();
 }
 
 export const api = {
-    // --- Settings & Automation ---
     getSettings: async () => {
-        const res = await fetch(`${BASE_URL}/api/settings`);
+        const res = await apiFetch(`/api/settings`);
         if (!res.ok) throw new Error('Failed to fetch settings');
-        return res.json();
+        return readJson(res);
     },
 
     saveSettings: async (settings: { daily_sync_time: string; email?: string }) => {
-        const res = await fetch(`${BASE_URL}/api/settings`, {
+        const res = await apiFetch(`/api/settings`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(settings)
         });
         if (!res.ok) throw new Error('Failed to save settings');
-        return res.json();
+        return readJson(res);
     },
 
     clearSession: async () => {
-        const res = await fetch(`${BASE_URL}/api/automation/clear-session`, { method: 'POST' });
+        const res = await apiFetch(`/api/automation/clear-session`, { method: 'POST' });
         if (!res.ok) throw new Error('Failed to clear session');
-        return res.json();
+        return readJson(res);
     },
 
     startLogin: async (email: string) => {
-        const res = await fetch(`${BASE_URL}/api/automation/start-login`, {
+        const res = await apiFetch(`/api/automation/start-login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email })
         });
-        const data = await res.json();
+        const data = await readJson(res);
         if (!res.ok) throw new Error(data.detail || 'Login failed');
         return data;
     },
 
     submitOtp: async (otp: string) => {
-        const res = await fetch(`${BASE_URL}/api/automation/submit-otp`, {
+        const res = await apiFetch(`/api/automation/submit-otp`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ otp })
         });
-        const data = await res.json();
+        const data = await readJson(res);
         if (!res.ok) throw new Error(data.detail || 'OTP failed');
         return data;
     },
 
     requestExport: async () => {
-        const res = await fetch(`${BASE_URL}/api/automation/request-export`, { method: 'POST' });
-        const data = await res.json();
+        const res = await apiFetch(`/api/automation/request-export`, { method: 'POST' });
+        const data = await readJson(res);
         if (!res.ok) throw new Error(data.detail || 'Export request failed');
         return data;
     },
 
     checkStatus: async (): Promise<AutomationStatusResponse> => {
-        const res = await fetch(`${BASE_URL}/api/automation/check-status`, { method: 'POST' });
+        const res = await apiFetch(`/api/automation/check-status`, { method: 'POST' });
         if (!res.ok) throw new Error('Failed to check status');
-        return res.json();
+        return readJson(res);
     },
 
     downloadExport: async () => {
-        const res = await fetch(`${BASE_URL}/api/automation/download`, { method: 'POST' });
-        const data = await res.json();
+        const res = await apiFetch(`/api/automation/download`, { method: 'POST' });
+        const data = await readJson(res);
         if (!res.ok) throw new Error(data.detail || 'Download failed');
         return data;
     },
@@ -80,20 +83,19 @@ export const api = {
     uploadZip: async (file: File) => {
         const formData = new FormData();
         formData.append('file', file);
-        const res = await fetch(`${BASE_URL}/api/ingest/zip`, {
+        const res = await apiFetch(`/api/ingest/zip`, {
             method: 'POST',
             body: formData,
         });
-        const data = await res.json();
+        const data = await readJson(res);
         if (!res.ok) throw new Error(data.detail || 'Upload failed');
         return data;
     },
 
-    // --- Dashboard Data ---
     getDailyData: async (date: string) => {
-        const res = await fetch(`${BASE_URL}/api/days/${date}`);
+        const res = await apiFetch(`/api/days/${date}`);
         if (!res.ok) throw new Error('Failed to fetch daily data');
-        return res.json();
+        return readJson(res);
     },
 
     getQuery: async (path: string, startDate?: string, endDate?: string) => {
@@ -101,46 +103,47 @@ export const api = {
         if (startDate) params.append('start_date', startDate);
         if (endDate) params.append('end_date', endDate);
 
-        const res = await fetch(`${BASE_URL}/api/query?${params.toString()}`);
+        const res = await apiFetch(`/api/query?${params.toString()}`);
         if (!res.ok) throw new Error('Failed to fetch query data');
-        return res.json();
+        return readJson(res);
     },
 
     getSchema: async () => {
-        const res = await fetch(`${BASE_URL}/api/schema`);
+        const res = await apiFetch(`/api/schema`);
         if (!res.ok) throw new Error('Failed to fetch schema');
-        return res.json();
+        return readJson(res);
     },
 
     getTrends: async (metric: string, startDate: string, endDate: string) => {
         return api.getQuery(metric, startDate, endDate);
     },
 
-    // --- Layout ---
     getLayout: async () => {
-        const res = await fetch(`${BASE_URL}/api/dashboard`);
+        const res = await apiFetch(`/api/dashboard`);
         if (!res.ok) throw new Error('Failed to fetch layout');
-        return res.json();
+        return readJson(res);
     },
 
-    saveLayout: async (layout: any) => {
-        const res = await fetch(`${BASE_URL}/api/dashboard`, {
+    saveLayout: async (layout: unknown) => {
+        const res = await apiFetch(`/api/dashboard`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(layout)
         });
         if (!res.ok) throw new Error('Failed to save layout');
-        return res.json();
+        return readJson(res);
     },
 
-    // --- Chat ---
-    sendChatMessage: async (message: string, history: ChatMessage[], context?: any) => {
-        const res = await fetch(`${BASE_URL}/api/advisor/chat`, {
+    sendChatMessage: async (message: string, history: ChatMessage[], context?: unknown) => {
+        const res = await apiFetch(`/api/advisor/chat`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ message, history, context })
         });
         if (!res.ok) throw new Error('Chat request failed');
-        return res.json();
-    }
+        return readJson(res);
+    },
+
+    /** Exposed for diagnostics / debugging only */
+    getBaseUrl: getApiBaseUrl,
 };

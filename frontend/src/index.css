@@ -24,6 +24,19 @@
     --input: 240 5.9% 90%;
     --ring: 240 5.9% 10%;
     --radius: 0.5rem;
+
+    /* Semantic theme seam (W3) — aliases existing tokens; no visual redesign */
+    --surface: var(--background);
+    --surface-elevated: var(--card);
+    --text-primary: var(--foreground);
+    --text-muted: var(--muted-foreground);
+    --accent-primary: var(--primary);
+    --accent-secondary: var(--accent);
+    --success: 142 71% 45%;
+    --warning: 38 92% 50%;
+    --danger: var(--destructive);
+    --hud-line: var(--border);
+    --glow-intensity: 0;
   }
 
   .dark {
@@ -46,6 +59,18 @@
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
     --ring: 240 4.9% 83.9%;
+
+    --surface: var(--background);
+    --surface-elevated: var(--card);
+    --text-primary: var(--foreground);
+    --text-muted: var(--muted-foreground);
+    --accent-primary: var(--primary);
+    --accent-secondary: var(--accent);
+    --success: 142 71% 45%;
+    --warning: 38 92% 50%;
+    --danger: var(--destructive);
+    --hud-line: var(--border);
+    --glow-intensity: 0;
   }
 }
 

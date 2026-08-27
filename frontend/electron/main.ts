@@ -71,8 +71,9 @@ function createWindow() {
         width: 1280,
         height: 800,
         webPreferences: {
-            nodeIntegration: true,
-            contextIsolation: false, // For simple IPC now, can harden later
+            nodeIntegration: false,
+            contextIsolation: true,
+            // Renderer talks to FastAPI over HTTP only; no preload Node bridge required.
         },
         backgroundColor: '#0f1115', // Match our dark theme
         show: false, // Don't show until ready
