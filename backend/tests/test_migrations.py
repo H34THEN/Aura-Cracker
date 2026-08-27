@@ -32,9 +32,9 @@ def test_stamp_existing_database(tmp_path: Path, monkeypatch):
     eng = create_engine(f"sqlite:///{db_path}")
     Base.metadata.create_all(eng)
     version = run_migrations(eng, db_path=db_path, backup_dir=tmp_path / "backups")
-    assert version == 1
+    assert version == CURRENT_SCHEMA_VERSION
     with eng.connect() as conn:
-        assert get_schema_version(conn) == 1
+        assert get_schema_version(conn) == CURRENT_SCHEMA_VERSION
         row = conn.execute(
             text("SELECT name FROM sqlite_master WHERE name='sleep'")
         ).fetchone()
