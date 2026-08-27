@@ -15,15 +15,21 @@ class StartupNavigationTest {
     }
 
     @Test
-    fun bottomBarHidden_whenRouteUnknownDuringStartup() {
-        assertEquals(true, StartupNavigation.shouldHideBottomBar(null))
+    fun bottomBarVisible_whenConfiguredAndRouteUnknownDuringStartup() {
+        assertEquals(false, StartupNavigation.shouldHideBottomBar(null, isConfigured = true))
     }
 
     @Test
-    fun bottomBarHidden_onlyOnFirstRunSetup() {
-        assertEquals(true, StartupNavigation.shouldHideBottomBar(AppRoute.Setup.route))
-        assertEquals(false, StartupNavigation.shouldHideBottomBar(AppRoute.ConnectionEdit.route))
-        assertEquals(false, StartupNavigation.shouldHideBottomBar(AppRoute.Today.route))
-        assertEquals(true, StartupNavigation.shouldHideBottomBar(AppRoute.ConflictDetail.create(1L)))
+    fun bottomBarHidden_whenNotConfigured() {
+        assertEquals(true, StartupNavigation.shouldHideBottomBar(null, isConfigured = false))
+        assertEquals(true, StartupNavigation.shouldHideBottomBar(AppRoute.Today.route, isConfigured = false))
+    }
+
+    @Test
+    fun bottomBarHidden_onSetupConnectionEditAndConflict() {
+        assertEquals(true, StartupNavigation.shouldHideBottomBar(AppRoute.Setup.route, isConfigured = true))
+        assertEquals(true, StartupNavigation.shouldHideBottomBar(AppRoute.ConnectionEdit.route, isConfigured = true))
+        assertEquals(false, StartupNavigation.shouldHideBottomBar(AppRoute.Today.route, isConfigured = true))
+        assertEquals(true, StartupNavigation.shouldHideBottomBar(AppRoute.ConflictDetail.create(1L), isConfigured = true))
     }
 }

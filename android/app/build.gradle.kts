@@ -31,8 +31,8 @@ android {
         applicationId = "com.h34then.auracracker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0.2-w6r"
+        versionCode = 8
+        versionName = "1.0.7-w6r-final"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

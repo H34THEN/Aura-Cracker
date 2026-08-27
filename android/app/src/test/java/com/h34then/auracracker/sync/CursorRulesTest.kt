@@ -14,13 +14,18 @@ class CursorRulesTest {
     }
 
     @Test
-    fun initialPullCursor_usesStoredWhenPresent() {
+    fun initialPullCursor_startsAtZeroWhenNeverSynced() {
+        assertEquals(0L, CursorRules.initialPullCursor(null, 100L))
+    }
+
+    @Test
+    fun initialPullCursor_usesStoredWhenBehindServerHead() {
         assertEquals(42L, CursorRules.initialPullCursor(42L, 100L))
     }
 
     @Test
-    fun initialPullCursor_fallsBackToBootstrap() {
-        assertEquals(100L, CursorRules.initialPullCursor(null, 100L))
+    fun initialPullCursor_resetsWhenStoredAheadOfServerHead() {
+        assertEquals(0L, CursorRules.initialPullCursor(100L, 42L))
     }
 
     @Test

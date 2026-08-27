@@ -12,9 +12,15 @@ object CursorRules {
     /** Client must never move cursor backwards after a successful pull batch. */
     fun advanceCursor(current: Long, pulledCursor: Long): Long = maxOf(current, pulledCursor)
 
-    /** Pull should start from stored cursor, not ahead of server bootstrap cursor on first sync. */
-    fun initialPullCursor(storedCursor: Long?, bootstrapCursor: Long): Long =
-        storedCursor ?: bootstrapCursor
+    /**
+     * Pull starts from the last stored cursor, or 0 on first sync.
+     * [bootstrapCursor] is the server head; if stored is ahead of head the server was reset.
+     */
+    fun initialPullCursor(storedCursor: Long?, bootstrapCursor: Long): Long = when {
+        storedCursor == null -> 0L
+        storedCursor > bootstrapCursor -> 0L
+        else -> storedCursor
+    }
 
     /** Whether another pull page is needed. */
     fun shouldContinuePull(hasMore: Boolean, changeCount: Int, limit: Int): Boolean =

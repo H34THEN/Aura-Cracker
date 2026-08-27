@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
@@ -29,6 +30,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -151,7 +154,7 @@ class SetupViewModel(
                 onSuccess = { success ->
                     container.tokenStore.save(current.serverUrl, current.apiToken)
                     container.resetApi()
-                    val syncResult = container.syncCoordinator.fullSync()
+                    val syncResult = container.syncCoordinator.fullSync(forcePullFromStart = true)
                     syncResult.fold(
                         onSuccess = {
                             _state.update {
@@ -248,10 +251,15 @@ fun SetupScreen(
             OutlinedTextField(
                 value = state.apiToken,
                 onValueChange = viewModel::updateApiToken,
-                label = { Text("API Token") },
+                label = { Text("API key") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    autoCorrectEnabled = false,
+                    imeAction = ImeAction.Done,
+                ),
                 enabled = !state.isLoading,
             )
             if (state.isLoading) {

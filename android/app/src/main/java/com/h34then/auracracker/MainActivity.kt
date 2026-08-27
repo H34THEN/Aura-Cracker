@@ -36,6 +36,7 @@ import com.h34then.auracracker.ui.habits.HabitsScreen
 import com.h34then.auracracker.ui.habits.HabitsViewModel
 import com.h34then.auracracker.ui.navigation.AppRoute
 import com.h34then.auracracker.ui.navigation.StartupNavigation
+import com.h34then.auracracker.ui.navigation.bottomNavTabs
 import com.h34then.auracracker.ui.nutrition.NutritionScreen
 import com.h34then.auracracker.ui.nutrition.NutritionViewModel
 import com.h34then.auracracker.ui.oura.OuraScreen
@@ -82,7 +83,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AuraApp(container: AppContainer, activity: ComponentActivity) {
-    val startDestination = StartupNavigation.startDestination(container.tokenStore.isConfigured())
+    val isConfigured = container.tokenStore.isConfigured()
+    val startDestination = StartupNavigation.startDestination(isConfigured)
     val navController = rememberNavController()
     var bottomTab by remember { mutableStateOf(AppRoute.Today.route) }
 
@@ -96,9 +98,9 @@ fun AuraApp(container: AppContainer, activity: ComponentActivity) {
     Scaffold(
         bottomBar = {
             val route = navController.currentDestination?.route
-            if (!StartupNavigation.shouldHideBottomBar(route)) {
+            if (!StartupNavigation.shouldHideBottomBar(route, isConfigured)) {
                 NavigationBar {
-                    AppRoute.bottomNavRoutes.forEach { tab ->
+                    bottomNavTabs.forEach { tab ->
                         NavigationBarItem(
                             selected = bottomTab == tab.route,
                             onClick = {
@@ -111,11 +113,11 @@ fun AuraApp(container: AppContainer, activity: ComponentActivity) {
                             },
                             icon = {
                                 Icon(
-                                    when (tab) {
-                                        AppRoute.Today -> Icons.Default.CalendarToday
-                                        AppRoute.Track -> Icons.Default.FitnessCenter
-                                        AppRoute.Sync -> Icons.Default.Sync
-                                        AppRoute.Settings -> Icons.Default.Settings
+                                    when (tab.route) {
+                                        AppRoute.Today.route -> Icons.Default.CalendarToday
+                                        AppRoute.Track.route -> Icons.Default.FitnessCenter
+                                        AppRoute.Sync.route -> Icons.Default.Sync
+                                        AppRoute.Settings.route -> Icons.Default.Settings
                                         else -> Icons.Default.CalendarToday
                                     },
                                     contentDescription = tab.route,
@@ -123,12 +125,11 @@ fun AuraApp(container: AppContainer, activity: ComponentActivity) {
                             },
                             label = {
                                 Text(
-                                    when (tab) {
-                                        AppRoute.Today -> "Today"
-                                        AppRoute.Track -> "Track"
-                                        AppRoute.Sync -> if (pendingCount > 0) "Sync ($pendingCount)" else "Sync"
-                                        AppRoute.Settings -> "Settings"
-                                        else -> tab.route
+                                    when (tab.route) {
+                                        AppRoute.Today.route -> tab.label
+                                        AppRoute.Sync.route ->
+                                            if (pendingCount > 0) "Sync ($pendingCount)" else tab.label
+                                        else -> tab.label
                                     },
                                 )
                             },

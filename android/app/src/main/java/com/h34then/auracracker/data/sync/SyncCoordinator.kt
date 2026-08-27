@@ -24,7 +24,10 @@ class SyncCoordinator(
     private val _syncState = MutableStateFlow(SyncState.IDLE)
     val syncState: StateFlow<String> = _syncState.asStateFlow()
 
-    suspend fun fullSync(today: LocalDate = LocalDate.now()): Result<Unit> = runCatching {
+    suspend fun fullSync(
+        today: LocalDate = LocalDate.now(),
+        forcePullFromStart: Boolean = false,
+    ): Result<Unit> = runCatching {
         val api = apiProvider() ?: error("API not configured")
         _syncState.value = SyncState.PUSHING
         pushOutbox(api)
@@ -39,7 +42,11 @@ class SyncCoordinator(
             ),
         )
         val stored = db.syncCursorDao().get(bootstrap.profileId)
-        val startCursor = CursorRules.initialPullCursor(stored?.cursor, bootstrap.cursor)
+        val startCursor = if (forcePullFromStart) {
+            0L
+        } else {
+            CursorRules.initialPullCursor(stored?.cursor, bootstrap.cursor)
+        }
         val newCursor = pullChanges(bootstrap.profileId, startCursor, api)
         refreshDailySummary(api, bootstrap.profileId, today)
         db.syncCursorDao().upsert(

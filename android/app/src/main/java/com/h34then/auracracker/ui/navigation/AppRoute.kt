@@ -18,7 +18,19 @@ sealed class AppRoute(val route: String) {
     }
 
     companion object {
-        val bottomNavRoutes = listOf(Today, Track, Sync, Settings)
-        val trackRoutes = listOf(Habits, Nutrition, Fasting, Weight, Workouts, Oura)
+        val bottomNavRoutes: List<AppRoute> = listOf(
+            AppRoute.Today,
+            AppRoute.Track,
+            AppRoute.Sync,
+            AppRoute.Settings,
+        )
+        val trackRoutes: List<AppRoute> = listOf(
+            AppRoute.Habits,
+            AppRoute.Nutrition,
+            AppRoute.Fasting,
+            AppRoute.Weight,
+            AppRoute.Workouts,
+            AppRoute.Oura,
+        )
     }
 }
