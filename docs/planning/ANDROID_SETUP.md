@@ -30,3 +30,14 @@ cd android
 4. Test connection → bootstrap populates Room.
 
 Cleartext HTTP allowed only for localhost/LAN via `network_security_config.xml`.
+
+## Physical device (ADB)
+
+See [ANDROID_DEVICE_QA.md](./ANDROID_DEVICE_QA.md).
+
+```bash
+adb devices
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb reverse tcp:8000 tcp:8000   # when server listens on host :8000
+adb shell am start -n com.h34then.auracracker/.MainActivity
+```
