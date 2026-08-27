@@ -12,6 +12,9 @@ import retrofit2.http.Path
 import java.util.concurrent.TimeUnit
 
 interface AuraApiService {
+    @GET("api/v1/health")
+    suspend fun health(): HealthResponse
+
     @GET("api/v1/sync/bootstrap")
     suspend fun bootstrap(): SyncBootstrapResponse
 
@@ -42,7 +45,14 @@ class AuthInterceptor(private val tokenProvider: () -> String?) : Interceptor {
 }
 
 object ApiClientFactory {
-    fun create(baseUrl: String, tokenProvider: () -> String?): AuraApiService {
+    fun create(baseUrl: String, tokenProvider: () -> String?): AuraApiService =
+        buildRetrofit(baseUrl, tokenProvider).create(AuraApiService::class.java)
+
+    /** Health probe without bearer token injection. */
+    fun createHealthClient(baseUrl: String): AuraApiService =
+        buildRetrofit(baseUrl, tokenProvider = { null }).create(AuraApiService::class.java)
+
+    private fun buildRetrofit(baseUrl: String, tokenProvider: () -> String?): Retrofit {
         val normalizedBase = if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
         val logging = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BASIC
@@ -58,6 +68,5 @@ object ApiClientFactory {
             .client(client)
             .addConverterFactory(MoshiConverterFactory.create(com.h34then.auracracker.util.JsonCodec.moshi))
             .build()
-            .create(AuraApiService::class.java)
     }
 }

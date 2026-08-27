@@ -14,7 +14,14 @@ import com.h34then.auracracker.data.sync.OutboxManager
 import com.h34then.auracracker.data.sync.SyncCoordinator
 import com.h34then.auracracker.health.HealthConnectAdapter
 import com.h34then.auracracker.ui.theme.ThemePreferences
+import com.h34then.auracracker.util.ConnectionDiagnostics
+import com.h34then.auracracker.util.ConnectionFailure
 import com.h34then.auracracker.util.NetworkMonitor
+
+data class ConnectionTestResult(
+    val profileDisplayName: String,
+    val authRequired: Boolean?,
+)
 
 class AppContainer(context: Context) {
     val tokenStore = SecureTokenStore(context)
@@ -56,9 +63,38 @@ class AppContainer(context: Context) {
     val todayRepository = TodayRepository(database)
     val localWriteRepository = LocalWriteRepository(database, outboxManager)
 
-    suspend fun testConnection(serverUrl: String, apiToken: String): Result<String> = runCatching {
-        val api = ApiClientFactory.create(serverUrl) { apiToken }
-        val bootstrap = api.bootstrap()
-        bootstrap.profileDisplayName
+    suspend fun testConnection(serverUrl: String, apiToken: String): Result<ConnectionTestResult> {
+        val normalizedUrl = serverUrl.trim().removeSuffix("/")
+        ConnectionDiagnostics.validateServerUrl(normalizedUrl).getOrElse { error ->
+            return Result.failure(
+                ConnectionSetupException(ConnectionDiagnostics.classify(error)),
+            )
+        }
+
+        var reachedServer = false
+        return try {
+            val healthApi = ApiClientFactory.createHealthClient(normalizedUrl)
+            healthApi.health()
+            reachedServer = true
+            val api = ApiClientFactory.create(normalizedUrl) { apiToken.trim() }
+            val bootstrap = api.bootstrap()
+            Result.success(
+                ConnectionTestResult(
+                    profileDisplayName = bootstrap.profileDisplayName,
+                    authRequired = null,
+                ),
+            )
+        } catch (error: Exception) {
+            if (!reachedServer) {
+                reachedServer = runCatching {
+                    ApiClientFactory.createHealthClient(normalizedUrl).health()
+                }.isSuccess
+            }
+            Result.failure(
+                ConnectionSetupException(ConnectionDiagnostics.classify(error, reachedServer)),
+            )
+        }
     }
 }
+
+class ConnectionSetupException(val failure: ConnectionFailure) : Exception(failure.userMessage)

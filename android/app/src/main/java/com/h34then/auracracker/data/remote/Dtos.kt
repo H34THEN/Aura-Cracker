@@ -4,6 +4,13 @@ import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
 @JsonClass(generateAdapter = true)
+data class HealthResponse(
+    val status: String,
+    val mode: String? = null,
+    @Json(name = "auth_required") val authRequired: Boolean? = null,
+)
+
+@JsonClass(generateAdapter = true)
 data class SyncBootstrapResponse(
     @Json(name = "profile_id") val profileId: String,
     @Json(name = "profile_display_name") val profileDisplayName: String,
