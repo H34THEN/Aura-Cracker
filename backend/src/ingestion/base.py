@@ -18,8 +18,15 @@ class IngestionBase:
     Base class for Oura Data Ingestion.
     Provides robust CSV reading (handling bad quotes/mismatched columns) and batch upserting for SQLite.
     """
-    def __init__(self, session: Session):
+    def __init__(self, session: Session, defer_commit: bool = False):
         self.session = session
+        self.defer_commit = defer_commit
+
+    def _commit_or_defer(self):
+        if self.defer_commit:
+            self.session.flush()
+        else:
+            self.session.commit()
 
     def _read_csv_robust(self, file_path: str) -> Optional[pd.DataFrame]:
         """Reads CSV handling Oura's sometimes malformed quoting and mismatched column counts."""
@@ -128,7 +135,7 @@ class IngestionBase:
                 stmt = stmt.on_conflict_do_nothing(index_elements=index_elements)
 
             self.session.execute(stmt)
-            self.session.commit()
+            self._commit_or_defer()
         except Exception as e:
             self.session.rollback()
             logger.error(f"Error in _upsert for {model.__tablename__}: {e}")

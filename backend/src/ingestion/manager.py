@@ -15,23 +15,23 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("OuraParser")
 
 class OuraParser(IngestionBase):
-    def __init__(self, session: Session):
-        super().__init__(session)
-        self.sleep_processor = SleepProcessor(session)
-        self.activity_processor = ActivityProcessor(session)
-        self.readiness_processor = ReadinessProcessor(session)
-        self.common_processor = CommonProcessor(session)
+    def __init__(self, session: Session, defer_commit: bool = True):
+        super().__init__(session, defer_commit=defer_commit)
+        self.sleep_processor = SleepProcessor(session, defer_commit=defer_commit)
+        self.activity_processor = ActivityProcessor(session, defer_commit=defer_commit)
+        self.readiness_processor = ReadinessProcessor(session, defer_commit=defer_commit)
+        self.common_processor = CommonProcessor(session, defer_commit=defer_commit)
 
     def parse_zip(self, zip_path: str):
-        """Extracts ZIP and parses all contained CSVs, handling nested folders."""
+        """Extracts ZIP and parses all contained CSVs inside one logical transaction."""
         with tempfile.TemporaryDirectory() as temp_dir:
             try:
                 with zipfile.ZipFile(zip_path, 'r') as zip_ref:
                     zip_ref.extractall(temp_dir)
             except zipfile.BadZipFile:
                 logger.error(f"Error: Invalid ZIP file at {zip_path}")
-                return
-            
+                raise ValueError("Invalid or corrupt ZIP file")
+
             # Recursively search for a directory containing data files
             target_dir = temp_dir
             found_csvs = []
@@ -40,13 +40,19 @@ class OuraParser(IngestionBase):
                     target_dir = root
                     found_csvs = files
                     break
-            
+
             if not found_csvs:
-                 logger.warning("No Oura CSV files found in the ZIP archive!")
+                logger.warning("No Oura CSV files found in the ZIP archive!")
             else:
-                 logger.info(f"Found data in: {target_dir}")
-            
-            self.parse_directory(target_dir)
+                logger.info(f"Found data in: {target_dir}")
+
+            try:
+                self.parse_directory(target_dir)
+                if self.defer_commit:
+                    self.session.commit()
+            except Exception:
+                self.session.rollback()
+                raise
 
     def parse_directory(self, dir_path: str):
         """Parses all supported CSV files in the directory, merging related files."""

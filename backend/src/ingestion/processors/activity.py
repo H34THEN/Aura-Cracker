@@ -152,7 +152,8 @@ class ActivityProcessor(IngestionBase):
                 self.session.add(rec)
         
         try:
-            self.session.commit()
+            self._commit_or_defer()
         except Exception as e:
             self.session.rollback()
             logger.error(f"Error merging stress data: {e}")
+            raise
