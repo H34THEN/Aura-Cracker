@@ -67,6 +67,16 @@ npm run dev
 
 `npm run dev` starts Vite on port 5173 and Electron, which launches the FastAPI backend on `127.0.0.1:8000`.
 
+### Standalone server
+
+```bash
+# from repo root, with backend venv active
+python -m backend.src
+```
+
+Defaults to loopback (`127.0.0.1:8000`). See `docs/planning/configuration.md` for `AURA_*` env vars.
+Server/non-loopback mode requires `AURA_API_TOKEN`. Health: `/api/health` and `/api/v1/health`.
+
 ### Manual ZIP import
 
 Export from https://membership.ouraring.com/data-export and import the ZIP through the app settings/import UI.
