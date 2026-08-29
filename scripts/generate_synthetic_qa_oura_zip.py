@@ -16,9 +16,13 @@ DAYS = [
     ("2026-08-25", 91, 89, 88),
     ("2026-08-26", 68, 64, 70),
     ("2026-08-27", 86, 84, 79),
+    ("2026-08-28", 86, 84, 79),
 ]
 
 TARGET_DAY = "2026-08-27"
+# Mirror canonical fingerprint on acceptance "today" so Android Today (LocalDate.now) can display Oura.
+ACCEPTANCE_TODAY = "2026-08-28"
+FINGERPRINT_DAYS = {TARGET_DAY, ACCEPTANCE_TODAY}
 TARGET_STEPS = 9876
 TARGET_ACTIVE_CAL = 456
 TARGET_TOTAL_CAL = 2310
@@ -43,9 +47,9 @@ def build_export_dir(out_dir: Path) -> None:
 
     activity_rows = []
     for i, (day, _, _, activity) in enumerate(DAYS, 1):
-        steps = TARGET_STEPS if day == TARGET_DAY else 5000 + i * 111
-        active_cal = TARGET_ACTIVE_CAL if day == TARGET_DAY else 300 + i * 10
-        total_cal = TARGET_TOTAL_CAL if day == TARGET_DAY else 2000 + i * 20
+        steps = TARGET_STEPS if day in FINGERPRINT_DAYS else 5000 + i * 111
+        active_cal = TARGET_ACTIVE_CAL if day in FINGERPRINT_DAYS else 300 + i * 10
+        total_cal = TARGET_TOTAL_CAL if day in FINGERPRINT_DAYS else 2000 + i * 20
         activity_rows.append(
             f"act-{i};{day};{activity};{steps};{active_cal};{total_cal}"
         )
