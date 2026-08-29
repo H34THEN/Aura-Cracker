@@ -8,6 +8,7 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothProfile
 import android.content.Context
+import android.os.Build
 import com.h34then.auracracker.ring.protocol.OuraBleUuids
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -96,8 +97,7 @@ class RingGattSession(
             characteristic: BluetoothGattCharacteristic,
             status: Int,
         ) {
-            if (!isCurrent(gatt)) return
-            writeDeferred?.complete(status == BluetoothGatt.GATT_SUCCESS)
+            completeWrite(gatt, status)
         }
 
         override fun onCharacteristicChanged(
@@ -105,10 +105,37 @@ class RingGattSession(
             characteristic: BluetoothGattCharacteristic,
             value: ByteArray,
         ) {
-            if (!isCurrent(gatt)) return
-            if (characteristic.uuid != OuraBleUuids.NOTIFY) return
-            responseDeferred?.complete(value)
+            deliverNotification(gatt, characteristic, value)
         }
+
+        @Deprecated("Deprecated in API 33")
+        override fun onCharacteristicChanged(
+            gatt: BluetoothGatt,
+            characteristic: BluetoothGattCharacteristic,
+        ) {
+            @Suppress("DEPRECATION")
+            deliverNotification(gatt, characteristic, characteristic.value ?: return)
+        }
+    }
+
+    private fun completeWrite(gatt: BluetoothGatt, status: Int) {
+        if (!isCurrent(gatt)) return
+        val ok = status == BluetoothGatt.GATT_SUCCESS
+        if (!ok) {
+            RingLog.e("RING_ERROR", "category=write_status status=$status")
+        }
+        writeDeferred?.complete(ok)
+    }
+
+    private fun deliverNotification(
+        gatt: BluetoothGatt,
+        characteristic: BluetoothGattCharacteristic,
+        value: ByteArray,
+    ) {
+        if (!isCurrent(gatt)) return
+        if (characteristic.uuid != OuraBleUuids.NOTIFY) return
+        if (value.isEmpty()) return
+        responseDeferred?.complete(value)
     }
 
     @SuppressLint("MissingPermission")
@@ -125,21 +152,26 @@ class RingGattSession(
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun discoverServices(timeoutMs: Long = 10_000L): Boolean = runStep(timeoutMs) {
+    suspend fun discoverServices(timeoutMs: Long = 10_000L): Boolean = mutex.withLock {
+        runStep(timeoutMs) {
         servicesDeferred = CompletableDeferred()
         if (gatt?.discoverServices() != true) return@runStep false
-        servicesDeferred?.await() == true
+            servicesDeferred?.await() == true
+        }
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun requestMtu(mtu: Int = 517, timeoutMs: Long = 5_000L): Int = runStep(timeoutMs) {
+    suspend fun requestMtu(mtu: Int = 517, timeoutMs: Long = 5_000L): Int = mutex.withLock {
+        runStep(timeoutMs) {
         mtuDeferred = CompletableDeferred()
         if (gatt?.requestMtu(mtu) != true) return@runStep negotiatedMtu
-        mtuDeferred?.await() ?: negotiatedMtu
+            mtuDeferred?.await() ?: negotiatedMtu
+        }
     }
 
     @SuppressLint("MissingPermission")
-    suspend fun enableNotifications(timeoutMs: Long = 8_000L): Boolean = runStep(timeoutMs) {
+    suspend fun enableNotifications(timeoutMs: Long = 8_000L): Boolean = mutex.withLock {
+        runStep(timeoutMs) {
         val g = gatt ?: return@runStep false
         val notify = notifyCharacteristic ?: return@runStep false
         if (!g.setCharacteristicNotification(notify, true)) return@runStep false
@@ -148,30 +180,48 @@ class RingGattSession(
         descriptorDeferred = CompletableDeferred()
         if (!g.writeDescriptor(cccd)) return@runStep false
         val ok = descriptorDeferred?.await() == true
-        if (ok) RingLog.i("RING_NOTIFY_READY", "session=$sessionId")
-        ok
+            if (ok) RingLog.i("RING_NOTIFY_READY", "session=$sessionId")
+            ok
+        }
     }
 
     @SuppressLint("MissingPermission")
     suspend fun writeAndAwaitResponse(
         request: ByteArray,
-        timeoutMs: Long = 8_000L,
-    ): ByteArray? = runStep(timeoutMs) {
-        val g = gatt ?: return@runStep null
-        val write = writeCharacteristic ?: return@runStep null
-        responseDeferred = CompletableDeferred()
-        writeDeferred = CompletableDeferred()
-        write.value = request
-        write.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
-        if (!g.writeCharacteristic(write)) {
-            responseDeferred = null
-            return@runStep null
+        timeoutMs: Long = 12_000L,
+    ): ByteArray? = mutex.withLock {
+        runStep(timeoutMs) {
+            val g = gatt ?: return@runStep null
+            val write = writeCharacteristic ?: return@runStep null
+            responseDeferred = CompletableDeferred()
+            writeDeferred = CompletableDeferred()
+            val writeStarted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                g.writeCharacteristic(
+                    write,
+                    request,
+                    BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT,
+                ) == BluetoothGatt.GATT_SUCCESS
+            } else {
+                @Suppress("DEPRECATION")
+                run {
+                    write.value = request
+                    write.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+                    g.writeCharacteristic(write)
+                }
+            }
+            if (!writeStarted) {
+                RingLog.e("RING_ERROR", "category=write_start_failed")
+                responseDeferred = null
+                writeDeferred = null
+                return@runStep null
+            }
+            if (writeDeferred?.await() != true) {
+                RingLog.e("RING_ERROR", "category=write_ack_failed")
+                responseDeferred = null
+                return@runStep null
+            }
+            responseDeferred?.await()
         }
-        if (writeDeferred?.await() != true) {
-            responseDeferred = null
-            return@runStep null
-        }
-        responseDeferred?.await()
     }
 
     @SuppressLint("MissingPermission")

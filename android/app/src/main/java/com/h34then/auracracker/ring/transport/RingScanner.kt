@@ -3,10 +3,8 @@ package com.h34then.auracracker.ring.transport
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.le.ScanCallback
-import android.bluetooth.le.ScanFilter
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
-import android.os.ParcelUuid
 import com.h34then.auracracker.ring.protocol.OuraBleUuids
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeout
@@ -16,7 +14,7 @@ class RingScanner(
     private val adapter: BluetoothAdapter,
 ) {
     @SuppressLint("MissingPermission")
-    suspend fun scanOnce(timeoutMs: Long = 12_000L): RingCandidate? {
+    suspend fun scanOnce(timeoutMs: Long = 20_000L): RingCandidate? {
         val scanner = adapter.bluetoothLeScanner ?: return null
         val found = CompletableDeferred<RingCandidate?>()
         val delivered = AtomicBoolean(false)
@@ -41,17 +39,13 @@ class RingScanner(
             }
         }
 
-        val filters = listOf(
-            ScanFilter.Builder()
-                .setServiceUuid(ParcelUuid(OuraBleUuids.SERVICE))
-                .build(),
-        )
         val settings = ScanSettings.Builder()
             .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
             .build()
 
         RingLog.i("RING_SCAN_STARTED")
-        scanner.startScan(filters, settings, callback)
+        // Software filtering only: Ring 4 may omit service UUID from hardware-filterable adv fields.
+        scanner.startScan(emptyList(), settings, callback)
         return try {
             withTimeout(timeoutMs) { found.await() }
         } catch (_: Exception) {
