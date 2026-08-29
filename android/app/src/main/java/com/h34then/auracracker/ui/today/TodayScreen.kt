@@ -74,13 +74,19 @@ class TodayViewModel(private val container: AppContainer) : ViewModel() {
             container.localWriteRepository.startFast(profile, today)
         }
     }
+
+    fun requestSync(onComplete: (Result<Unit>) -> Unit = {}) {
+        viewModelScope.launch {
+            val result = container.syncCoordinator.fullSync(today)
+            onComplete(result)
+        }
+    }
 }
 
 @Composable
 fun TodayScreen(
     viewModel: TodayViewModel,
     onNavigateSync: () -> Unit,
-    onRequestSync: () -> Unit,
     onNavigateTrack: (String) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -186,7 +192,7 @@ fun TodayScreen(
                 }
             }
 
-            Button(onClick = onRequestSync, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { viewModel.requestSync() }, modifier = Modifier.fillMaxWidth()) {
                 Text("Sync now")
             }
             Button(onClick = onNavigateSync, modifier = Modifier.fillMaxWidth()) {

@@ -183,7 +183,6 @@ fun AuraApp(container: AppContainer, activity: ComponentActivity) {
                         bottomTab = AppRoute.Sync.route
                         navController.navigate(AppRoute.Sync.route)
                     },
-                    onRequestSync = { SyncWorker.enqueue(activity) },
                     onNavigateTrack = { route -> navController.navigate(route) },
                 )
             }

@@ -1,5 +1,6 @@
 package com.h34then.auracracker.data.sync
 
+import android.util.Log
 import com.h34then.auracracker.data.local.AuraDatabase
 import com.h34then.auracracker.data.local.entity.ProfileEntity
 import com.h34then.auracracker.data.local.entity.SyncCursorEntity
@@ -30,6 +31,7 @@ class SyncCoordinator(
     ): Result<Unit> = runCatching {
         val api = apiProvider() ?: error("API not configured")
         _syncState.value = SyncState.PUSHING
+        Log.i(TAG, "fullSync: pushing outbox")
         pushOutbox(api)
         _syncState.value = SyncState.PULLING
         val bootstrap = api.bootstrap()
@@ -64,6 +66,7 @@ class SyncCoordinator(
 
     suspend fun pushOutbox(api: AuraApiService = apiProvider() ?: error("API not configured")) {
         val pending = outboxManager.getPending()
+        Log.i(TAG, "pushOutbox: pending=${pending.size}")
         if (pending.isEmpty()) return
         val mutations = pending.map { row ->
             SyncMutationPush(
@@ -75,7 +78,9 @@ class SyncCoordinator(
                 payload = JsonCodec.mapFromJson(row.payloadJson),
             )
         }
+        Log.i(TAG, "pushOutbox: POST /api/v1/sync/push mutations=${mutations.size}")
         val response = api.push(SyncPushRequest(mutations))
+        Log.i(TAG, "pushOutbox: push complete results=${response.results.size}")
         for (result in response.results) {
             when (result.status) {
                 "applied", "duplicate" -> outboxManager.markSent(result.mutationId)
@@ -141,5 +146,9 @@ class SyncCoordinator(
             profileId = profileId,
             summaryJson = JsonCodec.toJson(summary),
         )
+    }
+
+    companion object {
+        private const val TAG = "AuraSync"
     }
 }
