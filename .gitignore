@@ -63,4 +63,6 @@ android/**/build/
 android/**/*.apk
 android/**/*.aab
 android/**/captures/
+research/captures/
+docs/vendor/oura/openapi-*.json
 android/.cxx/
