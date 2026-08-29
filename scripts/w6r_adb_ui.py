@@ -81,8 +81,13 @@ def tap(x: int, y: int) -> None:
     adb("shell", "input", "tap", str(x), str(y))
 
 
+def scroll_down() -> None:
+    adb("shell", "input", "swipe", "630", "2100", "630", "900", "350")
+    time.sleep(0.5)
+
+
 def tap_text(needle: str, clickable_only: bool = True, retries: int = 4) -> bool:
-    for _ in range(retries):
+    for attempt in range(retries):
         launch_app()
         time.sleep(0.6)
         node = find_node(dump_nodes(), needle, clickable_only=clickable_only)
@@ -91,12 +96,39 @@ def tap_text(needle: str, clickable_only: bool = True, retries: int = 4) -> bool
             tap(x, y)
             time.sleep(0.8)
             return True
+        if attempt == 0 and needle.lower() == "manual sync":
+            scroll_down()
         time.sleep(0.5)
     return False
 
 
+def tap_after_text(label: str, target: str) -> bool:
+    """Tap the first `target` node whose vertical position is at or below `label`."""
+    launch_app()
+    time.sleep(0.4)
+    nodes = dump_nodes()
+    label_y: int | None = None
+    for node in nodes:
+        if node.matches(label):
+            label_y = node.bounds[1]
+            break
+    if label_y is None:
+        return False
+    candidates = [
+        n for n in nodes
+        if n.matches(target) and n.bounds[1] >= label_y - 40
+    ]
+    if not candidates:
+        return False
+    candidates.sort(key=lambda n: n.bounds[1])
+    x, y = candidates[0].center
+    tap(x, y)
+    time.sleep(0.8)
+    return True
+
+
 def tap_tab(route: str) -> None:
-    tabs = {"today": (158, 2760), "track": (473, 2760), "sync": (788, 2760), "settings": (1103, 2760)}
+    tabs = {"today": (158, 2608), "track": (470, 2608), "sync": (790, 2608), "settings": (1111, 2608)}
     x, y = tabs[route.lower()]
     launch_app()
     time.sleep(0.4)
@@ -125,7 +157,7 @@ def texts_on_screen() -> list[str]:
 
 def main() -> None:
     if len(sys.argv) < 2:
-        print("usage: w6r_adb_ui.py dump|tap <text>|tab <today|track|sync|settings>|text <value>")
+        print("usage: w6r_adb_ui.py dump|tap <text>|tap-after <label> <target>|tab <today|track|sync|settings>|text <value>")
         sys.exit(1)
     cmd = sys.argv[1]
     if cmd == "dump":
@@ -133,6 +165,10 @@ def main() -> None:
             print(t)
     elif cmd == "tap" and len(sys.argv) >= 3:
         ok = tap_text(" ".join(sys.argv[2:]))
+        print("ok" if ok else "miss")
+        sys.exit(0 if ok else 1)
+    elif cmd == "tap-after" and len(sys.argv) >= 4:
+        ok = tap_after_text(sys.argv[2], sys.argv[3])
         print("ok" if ok else "miss")
         sys.exit(0 if ok else 1)
     elif cmd == "tab" and len(sys.argv) >= 3:
