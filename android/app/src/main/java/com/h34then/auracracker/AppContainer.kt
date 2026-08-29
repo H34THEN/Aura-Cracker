@@ -16,6 +16,9 @@ import com.h34then.auracracker.health.HealthConnectAdapter
 import com.h34then.auracracker.ui.theme.ThemePreferences
 import com.h34then.auracracker.util.ConnectionDiagnostics
 import com.h34then.auracracker.util.ConnectionFailure
+import com.h34then.auracracker.data.local.AuraMigrations
+import com.h34then.auracracker.ring.RingConnectionRepository
+import com.h34then.auracracker.ring.security.RingCredentialStore
 import com.h34then.auracracker.util.NetworkMonitor
 
 data class ConnectionTestResult(
@@ -25,6 +28,7 @@ data class ConnectionTestResult(
 
 class AppContainer(context: Context) {
     val tokenStore = SecureTokenStore(context)
+    val ringCredentialStore = RingCredentialStore(context)
     val networkMonitor = NetworkMonitor(context)
     val healthConnect = HealthConnectAdapter(context)
     val themePreferences = ThemePreferences(context)
@@ -33,7 +37,7 @@ class AppContainer(context: Context) {
         context,
         AuraDatabase::class.java,
         "aura_cracker.db",
-    ).fallbackToDestructiveMigration().build()
+    ).addMigrations(AuraMigrations.MIGRATION_1_2).build()
 
     private var apiService: AuraApiService? = null
 
@@ -62,6 +66,11 @@ class AppContainer(context: Context) {
     )
     val todayRepository = TodayRepository(database)
     val localWriteRepository = LocalWriteRepository(database, outboxManager)
+    val ringConnectionRepository = RingConnectionRepository(
+        context = context,
+        database = database,
+        credentialStore = ringCredentialStore,
+    )
 
     suspend fun testConnection(serverUrl: String, apiToken: String): Result<ConnectionTestResult> {
         val normalizedUrl = serverUrl.trim().removeSuffix("/")

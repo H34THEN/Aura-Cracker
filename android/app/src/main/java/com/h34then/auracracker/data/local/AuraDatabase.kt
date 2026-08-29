@@ -15,6 +15,7 @@ import com.h34then.auracracker.data.local.dao.ProfileDao
 import com.h34then.auracracker.data.local.dao.SyncCursorDao
 import com.h34then.auracracker.data.local.dao.WeightEntryDao
 import com.h34then.auracracker.data.local.dao.WorkoutSessionDao
+import com.h34then.auracracker.ring.data.RingDeviceCacheDao
 import com.h34then.auracracker.data.local.entity.ConflictEntity
 import com.h34then.auracracker.data.local.entity.DailySummaryCacheEntity
 import com.h34then.auracracker.data.local.entity.ExerciseEntity
@@ -28,6 +29,7 @@ import com.h34then.auracracker.data.local.entity.ProfileEntity
 import com.h34then.auracracker.data.local.entity.SyncCursorEntity
 import com.h34then.auracracker.data.local.entity.WeightEntryEntity
 import com.h34then.auracracker.data.local.entity.WorkoutSessionEntity
+import com.h34then.auracracker.ring.data.RingDeviceCacheEntity
 
 @Database(
     entities = [
@@ -44,8 +46,9 @@ import com.h34then.auracracker.data.local.entity.WorkoutSessionEntity
         SyncCursorEntity::class,
         OutboxEntity::class,
         ConflictEntity::class,
+        RingDeviceCacheEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class AuraDatabase : RoomDatabase() {
@@ -62,4 +65,5 @@ abstract class AuraDatabase : RoomDatabase() {
     abstract fun syncCursorDao(): SyncCursorDao
     abstract fun outboxDao(): OutboxDao
     abstract fun conflictDao(): ConflictDao
+    abstract fun ringDeviceCacheDao(): RingDeviceCacheDao
 }
