@@ -41,6 +41,8 @@ import com.h34then.auracracker.ui.nutrition.NutritionScreen
 import com.h34then.auracracker.ui.nutrition.NutritionViewModel
 import com.h34then.auracracker.ui.oura.OuraScreen
 import com.h34then.auracracker.ui.oura.OuraViewModel
+import com.h34then.auracracker.ui.ring.RingScreen
+import com.h34then.auracracker.ui.ring.RingViewModel
 import com.h34then.auracracker.ui.settings.SettingsScreen
 import com.h34then.auracracker.ui.settings.SettingsViewModel
 import com.h34then.auracracker.ui.setup.SetupMode
@@ -265,6 +267,16 @@ fun AuraApp(container: AppContainer, activity: ComponentActivity) {
                     onEditConnection = {
                         navController.navigate(AppRoute.ConnectionEdit.route)
                     },
+                    onOpenRing = {
+                        navController.navigate(AppRoute.Ring.route)
+                    },
+                )
+            }
+            composable(AppRoute.Ring.route) {
+                val vm: RingViewModel = viewModel(factory = containerFactory(container) { RingViewModel(it) })
+                RingScreen(
+                    viewModel = vm,
+                    onBack = { navController.popBackStack() },
                 )
             }
         }

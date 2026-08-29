@@ -54,6 +54,7 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onEditConnection: () -> Unit,
+    onOpenRing: () -> Unit,
 ) {
     val theme by viewModel.themeSettings.collectAsState()
 
@@ -81,6 +82,21 @@ fun SettingsScreen(
                         .padding(top = 8.dp),
                 ) {
                     Text("Edit Connection")
+                }
+            }
+            HudPanel(title = "Ring") {
+                Text(
+                    "Direct Oura Ring 4 BLE connection (read-only W7B).",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(
+                    onClick = onOpenRing,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                ) {
+                    Text("Open Ring")
                 }
             }
             HudPanel(title = "Appearance") {

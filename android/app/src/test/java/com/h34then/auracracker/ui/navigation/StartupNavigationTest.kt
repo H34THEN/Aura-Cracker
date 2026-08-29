@@ -29,6 +29,7 @@ class StartupNavigationTest {
     fun bottomBarHidden_onSetupConnectionEditAndConflict() {
         assertEquals(true, StartupNavigation.shouldHideBottomBar(AppRoute.Setup.route, isConfigured = true))
         assertEquals(true, StartupNavigation.shouldHideBottomBar(AppRoute.ConnectionEdit.route, isConfigured = true))
+        assertEquals(true, StartupNavigation.shouldHideBottomBar(AppRoute.Ring.route, isConfigured = true))
         assertEquals(false, StartupNavigation.shouldHideBottomBar(AppRoute.Today.route, isConfigured = true))
         assertEquals(true, StartupNavigation.shouldHideBottomBar(AppRoute.ConflictDetail.create(1L), isConfigured = true))
     }

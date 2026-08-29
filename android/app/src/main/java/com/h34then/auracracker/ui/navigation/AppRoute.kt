@@ -13,6 +13,7 @@ sealed class AppRoute(val route: String) {
     data object Oura : AppRoute("oura")
     data object Sync : AppRoute("sync")
     data object Settings : AppRoute("settings")
+    data object Ring : AppRoute("settings/ring")
     data object ConflictDetail : AppRoute("conflict/{conflictId}") {
         fun create(conflictId: Long) = "conflict/$conflictId"
     }

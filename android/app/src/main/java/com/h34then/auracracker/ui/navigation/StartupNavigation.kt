@@ -8,6 +8,7 @@ object StartupNavigation {
         if (!isConfigured) return true
         return route == AppRoute.Setup.route ||
             route == AppRoute.ConnectionEdit.route ||
+            route == AppRoute.Ring.route ||
             route?.startsWith("conflict/") == true
     }
 }
