@@ -9,6 +9,42 @@ let isQuitting = false;
 
 const isDev = process.env.NODE_ENV === 'development';
 
+/** When true, Electron is a thin client to an already-running Aura-Cracker server. */
+function useExternalServer(): boolean {
+    const flag = process.env.AURA_EXTERNAL_SERVER?.trim().toLowerCase();
+    if (flag === '1' || flag === 'true' || flag === 'yes') {
+        return true;
+    }
+    if (flag === '0' || flag === 'false' || flag === 'no') {
+        return false;
+    }
+    // Dev default: thin client unless explicitly requesting embedded backend.
+    if (isDev && process.env.AURA_EMBEDDED_BACKEND?.trim().toLowerCase() === '1') {
+        return false;
+    }
+    if (isDev) {
+        return true;
+    }
+    return false;
+}
+
+async function verifyExternalServerReachable(): Promise<void> {
+    const base = process.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'http://127.0.0.1:8000';
+    const url = `${base}/api/v1/health`;
+    try {
+        const res = await fetch(url);
+        if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+        }
+        logToDesktop(`External-server health OK: ${url}`);
+        console.log(`External-server health OK: ${url}`);
+    } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        logToDesktop(`External-server health FAILED (${url}): ${msg}`);
+        console.error(`External-server health FAILED (${url}): ${msg}`);
+    }
+}
+
 function createTray() {
     // We are in shell/electron/main.ts (compiled to dist-electron/main.js)
     // So __dirname is shell/dist-electron
@@ -232,7 +268,13 @@ function startPythonBackend() {
 }
 
 app.on('ready', () => {
-    startPythonBackend();
+    if (useExternalServer()) {
+        logToDesktop('External-server mode: not spawning embedded backend');
+        console.log('External-server mode: using configured API (see VITE_API_BASE_URL / Vite proxy)');
+        void verifyExternalServerReachable();
+    } else {
+        startPythonBackend();
+    }
     createWindow();
     createTray();
 });
