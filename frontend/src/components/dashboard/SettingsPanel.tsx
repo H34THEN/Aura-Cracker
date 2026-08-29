@@ -6,6 +6,7 @@ import { X, Loader2, AlertCircle, Download, Copy, Upload } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { api, type AutomationStatusResponse } from '@/lib/api';
+import { notifyDailyCoreRefresh } from '@/lib/dailyCoreEvents';
 
 interface SettingsPanelProps {
     onClose: () => void;
@@ -167,6 +168,7 @@ export function SettingsPanel({ onClose }: SettingsPanelProps) {
         try {
             const data = await api.uploadZip(file);
             addLog(data.message || "Upload complete");
+            notifyDailyCoreRefresh();
             setStatus('completed');
         } catch (err: any) {
             setError(err.message);

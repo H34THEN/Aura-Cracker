@@ -83,12 +83,35 @@ export const api = {
     uploadZip: async (file: File) => {
         const formData = new FormData();
         formData.append('file', file);
-        const res = await apiFetch(`/api/ingest/zip`, {
-            method: 'POST',
-            body: formData,
-        });
-        const data = await readJson(res);
-        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+        let res: Response;
+        try {
+            res = await apiFetch(`/api/ingest/zip`, {
+                method: 'POST',
+                body: formData,
+            });
+        } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            throw new Error(
+                msg.includes("Failed to fetch")
+                    ? "Could not reach the Aura-Cracker API. Ensure the server is running and reachable."
+                    : msg,
+            );
+        }
+        let data: { detail?: string; message?: string };
+        try {
+            data = await readJson(res);
+        } catch {
+            throw new Error(
+                res.ok ? "Invalid server response" : `Upload failed (HTTP ${res.status})`,
+            );
+        }
+        if (!res.ok) {
+            throw new Error(
+                typeof data.detail === "string"
+                    ? data.detail
+                    : data.message || `Upload failed (HTTP ${res.status})`,
+            );
+        }
         return data;
     },
 

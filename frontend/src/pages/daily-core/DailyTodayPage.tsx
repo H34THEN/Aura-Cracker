@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { format } from "date-fns";
 import { dailyCoreApi, type DailySummary } from "@/lib/dailyCoreApi";
+import { DAILY_CORE_REFRESH_EVENT } from "@/lib/dailyCoreEvents";
 import { HudPanel } from "@/components/hud/HudPanel";
 import { MetricTile } from "@/components/hud/MetricTile";
 import { StatusChip } from "@/components/hud/StatusChip";
@@ -36,7 +37,7 @@ export function DailyTodayPage({ selectedDate }: DailyTodayPageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadSummary = useCallback(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
@@ -55,6 +56,16 @@ export function DailyTodayPage({ selectedDate }: DailyTodayPageProps) {
       cancelled = true;
     };
   }, [dateStr]);
+
+  useEffect(() => loadSummary(), [loadSummary]);
+
+  useEffect(() => {
+    const onRefresh = () => {
+      loadSummary();
+    };
+    window.addEventListener(DAILY_CORE_REFRESH_EVENT, onRefresh);
+    return () => window.removeEventListener(DAILY_CORE_REFRESH_EVENT, onRefresh);
+  }, [loadSummary]);
 
   if (loading) {
     return <p className="text-[hsl(var(--text-muted))]">Loading daily summary…</p>;

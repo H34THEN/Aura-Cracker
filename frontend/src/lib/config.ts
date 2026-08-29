@@ -14,7 +14,17 @@ function trimSlash(url: string): string {
 
 export function getApiBaseUrl(): string {
   const fromEnv = import.meta.env.VITE_API_BASE_URL as string | undefined;
-  return trimSlash(fromEnv && fromEnv.length > 0 ? fromEnv : DEFAULT_BASE);
+  const forceDirect = import.meta.env.VITE_API_DIRECT === "1";
+
+  // Vite dev server proxies /api → backend; same-origin avoids CORS/multipart issues.
+  if (import.meta.env.DEV && !forceDirect) {
+    return "";
+  }
+
+  if (fromEnv && fromEnv.length > 0) {
+    return trimSlash(fromEnv);
+  }
+  return DEFAULT_BASE;
 }
 
 export function getApiToken(): string | undefined {
